@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GoNet · 稳定高速的 AI 与流媒体专用网络通道</title>
+<meta name="description" content="GoNet 提供基于 VLESS Reality 与 Hysteria2 的大流量专线节点，严格控制人数上限，专注 AI 工具与 4K 流媒体稳定访问。">
+<style>
+:root{
+  --bg:#fbfbfd;--card:#ffffff;--ink:#1d1d1f;--muted:#6e6e73;
+  --accent:#0071e3;--accent-soft:#e8f3ff;--warm:#ff9500;--line:#e5e5ea;
+  --ok:#0c7a4b;--ok-soft:#e6f6ee;
+  --radius:20px;--shadow:0 12px 32px rgba(0,0,0,.06);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Hiragino Sans GB","Helvetica Neue",sans-serif;
+  background:var(--bg);color:var(--ink);line-height:1.7;-webkit-font-smoothing:antialiased;
+  font-variant-numeric:tabular-nums;
+}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+
+.nav{
+  position:sticky;top:0;z-index:20;
+  background:rgba(251,251,253,.88);backdrop-filter:saturate(180%) blur(16px);
+  border-bottom:1px solid var(--line);
+}
+.nav-inner{
+  max-width:1040px;margin:0 auto;padding:14px 24px;
+  display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;
+}
+.brand{display:flex;align-items:center;gap:10px;color:var(--ink);font-weight:800;font-size:18px;letter-spacing:-.02em}
+.brand:hover{text-decoration:none}
+.brand-dot{
+  width:28px;height:28px;border-radius:8px;background:var(--accent);color:#fff;
+  display:inline-flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;
+}
+.links{display:flex;gap:22px;font-size:14px;font-weight:500}
+.links a{color:var(--ink)}
+.links a:hover{color:var(--accent);text-decoration:none}
+
+.container{max-width:1040px;margin:0 auto;padding:0 24px}
+
+.hero{padding:72px 0 52px;text-align:center}
+.hero h1{
+  font-size:clamp(30px,5vw,48px);font-weight:800;letter-spacing:-.025em;line-height:1.18;margin-bottom:16px;
+}
+.hero p{
+  max-width:640px;margin:0 auto 28px;font-size:17px;color:var(--muted);
+}
+.hero-cta{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;padding:12px 24px;border-radius:999px;
+  font-size:15px;font-weight:600;transition:transform .15s ease,opacity .15s ease;cursor:pointer;border:none;
+}
+.btn:hover{text-decoration:none;opacity:.92;transform:translateY(-1px)}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-secondary{background:#fff;color:var(--ink);border:1px solid var(--line)}
+
+section{padding:44px 0}
+.sec-head{margin-bottom:28px}
+.sec-head h2{font-size:28px;font-weight:700;letter-spacing:-.015em}
+.sec-head p{color:var(--muted);font-size:15px;margin-top:4px}
+
+.card{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow);padding:32px;
+}
+
+.feature-grid{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;
+}
+.feat{
+  background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;
+  box-shadow:0 4px 16px rgba(0,0,0,.03);
+}
+.feat strong{display:block;font-size:16px;margin-bottom:6px}
+.feat span{font-size:14px;color:var(--muted);display:block}
+
+.plan-grid{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px;
+}
+.plan-card{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:28px;display:flex;flex-direction:column;justify-content:space-between;
+  box-shadow:var(--shadow);
+}
+.plan-card.highlight{
+  border-color:var(--accent);
+  background:linear-gradient(180deg,#ffffff 0%,#f5f9ff 100%);
+}
+.plan-name{font-size:20px;font-weight:700;margin-bottom:6px}
+.plan-desc{font-size:14px;color:var(--muted);margin-bottom:18px}
+.plan-price{font-size:34px;font-weight:800;letter-spacing:-.02em;margin-bottom:18px}
+.plan-price span{font-size:14px;font-weight:500;color:var(--muted)}
+.plan-list{list-style:none;display:grid;gap:10px;font-size:14px;margin-bottom:24px;color:#3a3a3c}
+.plan-list li{padding-left:18px;position:relative}
+.plan-list li::before{content:"✓";position:absolute;left:0;color:var(--accent);font-weight:700}
+
+.table-wrap{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  overflow-x:auto;box-shadow:var(--shadow);
+}
+table{width:100%;border-collapse:collapse;text-align:left;font-size:14.5px}
+th,td{padding:14px 20px;border-bottom:1px solid #f0f0f5}
+th{color:var(--muted);font-weight:600;background:#fafbfd}
+tr:last-child td{border-bottom:none}
+.pill-ok{
+  display:inline-block;padding:3px 10px;border-radius:999px;
+  background:var(--ok-soft);color:var(--ok);font-size:12.5px;font-weight:600;
+}
+
+.faq-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
+.faq-item{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px}
+.faq-item h3{font-size:16px;font-weight:700;margin-bottom:6px}
+.faq-item p{font-size:14px;color:var(--muted)}
+
+footer{
+  margin-top:56px;border-top:1px solid var(--line);padding:32px 24px;
+  text-align:center;color:var(--muted);font-size:13px;background:#fff;
+}
+footer .foot-links{display:flex;justify-content:center;gap:20px;margin-bottom:12px;flex-wrap:wrap}
+footer .foot-links a{color:var(--muted)}
+footer .foot-links a:hover{color:var(--ink)}
+
+@media(max-width:720px){
+  .hero{padding:48px 0 36px}
+  .links{display:none}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .btn{transition:none}
+}
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="nav-inner">
+    <a class="brand" href="/">
+      <span class="brand-dot">G</span>
+      <span>GoNet</span>
+    </a>
+    <nav class="links" aria-label="主导航">
+      <a href="#features">线路特性</a>
+      <a href="#plans">月付套餐</a>
+      <a href="#clients">支持客户端</a>
+      <a href="#faq">常见说明</a>
+    </nav>
+    <a class="btn btn-primary" style="padding:8px 18px;font-size:14px" href="#plans">立即开通</a>
+  </div>
+</header>
+
+<main class="container">
+  <section class="hero">
+    <h1>专注 AI 与高清流媒体的稳定网络通道</h1>
+    <p>
+      采用 VLESS Reality 与 Hysteria2 双协议架构，严格控制单节点人数上限，告别晚高峰拥堵，开箱即用。
+    </p>
+    <div class="hero-cta">
+      <a class="btn btn-primary" href="#plans">查看月付套餐</a>
+      <a class="btn btn-secondary" href="#clients">客户端支持列表</a>
+    </div>
+  </section>
+
+  <section id="features">
+    <div class="sec-head">
+      <h2>核心优势</h2>
+      <p>轻量化、高可用、不超售，专为长期稳定使用而设计</p>
+    </div>
+
+    <div class="feature-grid">
+      <div class="feat">
+        <strong>VLESS + Reality 主力</strong>
+        <span>TLS 1.3 原生伪装特征，强抗干扰能力，日常访问响应迅速。</span>
+      </div>
+      <div class="feat">
+        <strong>Hysteria2 高速备线</strong>
+        <span>弱网或晚高峰拥塞环境下可随时切换，保证 4K 视频缓冲流畅。</span>
+      </div>
+      <div class="feat">
+        <strong>严格限员不超售</strong>
+        <span>单组集群严格封顶用户规模，确保每位用户获得充沛的独立带宽余量。</span>
+      </div>
+      <div class="feat">
+        <strong>纯月付 · 零跑路焦虑</strong>
+        <span>坚持按月订阅与按量流量包模式，不捆绑长期年付，用多少买多少。</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="plans">
+    <div class="sec-head">
+      <h2>透明月付方案</h2>
+      <p>全节点解锁主流 AI 科研工具与高清流媒体，订阅链接一键导入</p>
+    </div>
+
+    <div class="plan-grid">
+      <div class="plan-card">
+        <div>
+          <div class="plan-name">基础月付版</div>
+          <div class="plan-desc">适合日常 AI 对话、代码检索与网页查阅</div>
+          <div class="plan-price">¥19.9 <span>/ 月</span></div>
+          <ul class="plan-list">
+            <li>每月 50 GB 高速可用流量</li>
+            <li>3 条独立备份线路自动切换</li>
+            <li>支持 VLESS Reality / Hysteria2</li>
+            <li>最多 3 台个人设备同时在线</li>
+          </ul>
+        </div>
+        <a class="btn btn-secondary" href="#faq">前往控制台开通</a>
+      </div>
+
+      <div class="plan-card highlight">
+        <div>
+          <div class="plan-name">Pro 大流量版</div>
+          <div class="plan-desc">适合重度 AI 开发、科研文献与 4K 流媒体</div>
+          <div class="plan-price">¥29.9 <span>/ 月</span></div>
+          <ul class="plan-list">
+            <li>每月 150 GB 高速可用流量</li>
+            <li>全节点全协议优先调度</li>
+            <li>支持 VLESS Reality / Hysteria2</li>
+            <li>最多 5 台个人设备同时在线</li>
+          </ul>
+        </div>
+        <a class="btn btn-primary" href="#faq">前往控制台开通</a>
+      </div>
+
+      <div class="plan-card">
+        <div>
+          <div class="plan-name">流量加油包</div>
+          <div class="plan-desc">月内流量提前用完时的按量补充方案</div>
+          <div class="plan-price">¥12.0 <span>/ 50 GB</span></div>
+          <ul class="plan-list">
+            <li>仅限已有月付订阅用户叠加</li>
+            <li>不限当月使用速率</li>
+            <li>即时到账，刷新订阅即生效</li>
+            <li>用完即止，无自动扣费</li>
+          </ul>
+        </div>
+        <a class="btn btn-secondary" href="#faq">前往控制台开通</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="clients">
+    <div class="sec-head">
+      <h2>支持客户端</h2>
+      <p>主流全平台客户端原生兼容，导入订阅链接即可使用</p>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>客户端</th>
+            <th>适用平台</th>
+            <th>VLESS Reality</th>
+            <th>Hysteria2</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Shadowrocket</strong></td>
+            <td>iOS / iPadOS</td>
+            <td><span class="pill-ok">原生支持</span></td>
+            <td><span class="pill-ok">原生支持</span></td>
+          </tr>
+          <tr>
+            <td><strong>Clash Meta (Mihomo)</strong></td>
+            <td>macOS / Windows / Android / Linux</td>
+            <td><span class="pill-ok">原生支持</span></td>
+            <td><span class="pill-ok">原生支持</span></td>
+          </tr>
+          <tr>
+            <td><strong>Hiddify</strong></td>
+            <td>全平台开源客户端</td>
+            <td><span class="pill-ok">原生支持</span></td>
+            <td><span class="pill-ok">原生支持</span></td>
+          </tr>
+          <tr>
+            <td><strong>v2rayN</strong></td>
+            <td>Windows</td>
+            <td><span class="pill-ok">原生支持</span></td>
+            <td><span class="pill-ok">原生支持</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="faq">
+    <div class="sec-head">
+      <h2>常见说明</h2>
+      <p>订阅与使用注意事项</p>
+    </div>
+
+    <div class="faq-grid">
+      <div class="faq-item">
+        <h3>如何获取订阅与节点更新？</h3>
+        <p>在用户控制台开通套餐后，复制专属订阅地址并导入客户端即可。若遇到节点维护或 IP 轮换，在客户端内点击「更新订阅」即可自动同步。</p>
+      </div>
+      <div class="faq-item">
+        <h3>为什么只提供月付而不提供年付？</h3>
+        <p>我们坚持轻量化运营与透明计费，不通过低价年付透支未来带宽成本，让用户始终拥有随时进出的自由度。</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="foot-links">
+    <a href="#features">线路特性</a>
+    <a href="#plans">月付套餐</a>
+    <a href="#clients">支持客户端</a>
+    <a href="#faq">常见说明</a>
+  </div>
+  <p>© 2026 GoNet · gonet.1001058.xyz</p>
+</footer>
+
+</body>
+</html>
