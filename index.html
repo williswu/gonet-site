@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>GoNet · 香港与韩国优选 VLESS 专用网络通道</title>
-<meta name="description" content="GoNet 提供香港阿里云直连、CF 优选与韩国首尔双线 VLESS 节点，全线 1x 倍率，专注 AI 工具与高清流媒体稳定访问。">
+<title>GoNet · Codex / Claude / Antigravity 端到端网络与环境交付</title>
+<meta name="description" content="GoNet 提供从代理客户端下载、港韩 VLESS 专线充值开通，到协助安装配置 Codex、Claude 与 Antigravity (AGY) 的端到端一站式 AI 工作站网络交付服务。">
 <style>
 :root{
   --bg:#fbfbfd;--card:#ffffff;--ink:#1d1d1f;--muted:#6e6e73;
@@ -48,7 +48,7 @@ a:hover{text-decoration:underline}
   font-size:clamp(30px,5vw,48px);font-weight:800;letter-spacing:-.025em;line-height:1.18;margin-bottom:16px;
 }
 .hero p{
-  max-width:640px;margin:0 auto 28px;font-size:17px;color:var(--muted);
+  max-width:680px;margin:0 auto 28px;font-size:17px;color:var(--muted);
 }
 .hero-cta{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
 .btn{
@@ -64,15 +64,32 @@ section{padding:44px 0}
 .sec-head h2{font-size:28px;font-weight:700;letter-spacing:-.015em}
 .sec-head p{color:var(--muted);font-size:15px;margin-top:4px}
 
-.feature-grid{
+.step-grid{
   display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;
 }
-.feat{
-  background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;
+.step-card{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:24px;
+  box-shadow:var(--shadow);display:flex;flex-direction:column;justify-content:space-between;
+}
+.step-num{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:28px;height:28px;border-radius:999px;background:var(--accent-soft);color:var(--accent);
+  font-size:13px;font-weight:800;margin-bottom:12px;
+}
+.step-card h3{font-size:17px;font-weight:700;margin-bottom:8px}
+.step-card p{font-size:14px;color:var(--muted)}
+.step-link{display:inline-block;margin-top:14px;font-size:13.5px;font-weight:600}
+
+.tool-grid{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px;
+}
+.tool-card{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:26px;
   box-shadow:0 4px 16px rgba(0,0,0,.03);
 }
-.feat strong{display:block;font-size:16px;margin-bottom:6px}
-.feat span{font-size:14px;color:var(--muted);display:block}
+.tool-card h3{font-size:18px;font-weight:700;margin-bottom:8px}
+.tool-card p{font-size:14px;color:var(--muted);margin-bottom:12px}
+.tool-meta{font-size:13.5px;color:var(--ink);font-weight:600}
 
 .plan-grid{
   display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px;
@@ -139,11 +156,11 @@ footer .foot-links a:hover{color:var(--ink)}
       <span>GoNet</span>
     </a>
     <nav class="links" aria-label="主导航">
-      <a href="#features">线路特性</a>
+      <a href="#workflow">端到端交付</a>
+      <a href="#ai-tools">AI 环境支持</a>
       <a href="#nodes">在线节点</a>
       <a href="#plans">订阅套餐</a>
-      <a href="#clients">支持客户端</a>
-      <a href="#faq">常见说明</a>
+      <a href="#clients">客户端下载</a>
     </nav>
     <a class="btn btn-primary" style="padding:8px 18px;font-size:14px" href="https://go.1001058.xyz:8443" target="_blank" rel="noopener">登录控制台</a>
   </div>
@@ -151,46 +168,92 @@ footer .foot-links a:hover{color:var(--ink)}
 
 <main class="container">
   <section class="hero">
-    <h1>香港与韩国优选 · 稳定高速网络通道</h1>
+    <h1>让 Codex、Claude 与 Antigravity 开箱即用</h1>
     <p>
-      全新上线香港阿里云直连、CF 优选与韩国首尔双线 VLESS 节点，全线 1× 流量倍率，专为 AI 工具与高清流媒体打造。
+      网络通道只是第一步。我们提供从代理客户端下载、高速专线充值开通，到远程协助安装并调通 Codex、Claude 与 Antigravity (AGY) 的端到端交付服务。
     </p>
     <div class="hero-cta">
-      <a class="btn btn-primary" href="#plans">查看订阅套餐</a>
-      <a class="btn btn-secondary" href="#nodes">查看在线节点</a>
+      <a class="btn btn-primary" href="#workflow">查看端到端交付流程</a>
+      <a class="btn btn-secondary" href="https://go.1001058.xyz:8443" target="_blank" rel="noopener">前往控制台充值开通</a>
     </div>
   </section>
 
-  <section id="features">
+  <section id="workflow">
     <div class="sec-head">
-      <h2>核心优势</h2>
-      <p>港韩双区互为备份，全线统一 1× 倍率，开箱即用</p>
+      <h2>四步端到端交付服务</h2>
+      <p>从零到稳定运行 AI 编程工作站，全程专人协助，免去繁琐排错</p>
     </div>
 
-    <div class="feature-grid">
-      <div class="feat">
-        <strong>香港阿里云低延迟直连</strong>
-        <span>兼顾日常网页浏览、AI 对话与开发工具访问，延迟低、响应跟手。</span>
+    <div class="step-grid">
+      <div class="step-card">
+        <div>
+          <span class="step-num">1</span>
+          <h3>下载代理客户端</h3>
+          <p>根据你的系统（macOS / Windows / iOS / Linux），获取对应原生代理客户端，确保本地网络基础就绪。</p>
+        </div>
+        <a class="step-link" href="#clients">查看客户端列表 →</a>
       </div>
-      <div class="feat">
-        <strong>CF 优选抗高峰抖动</strong>
-        <span>提供香港 CF 优选专用入口，晚高峰跨网环境下依旧保持稳定连通。</span>
+
+      <div class="step-card">
+        <div>
+          <span class="step-num">2</span>
+          <h3>充值开通专线订阅</h3>
+          <p>在控制台选择月付、季付或年付套餐，一键导入香港直连、CF 优选与韩国首尔 4 条 1× 倍率 VLESS 节点。</p>
+        </div>
+        <a class="step-link" href="https://go.1001058.xyz:8443" target="_blank" rel="noopener">前往控制台开通 →</a>
       </div>
-      <div class="feat">
-        <strong>韩国首尔双线大带宽</strong>
-        <span>部署 韩国优选-01 与 02 双节点互备，适合 4K 流媒体与大流量下载。</span>
+
+      <div class="step-card">
+        <div>
+          <span class="step-num">3</span>
+          <h3>协助安装 AI 开发工具</h3>
+          <p>提供远程或工作站装机现场协助，完成 Codex、Claude / Claude Code 与 Antigravity (AGY) 的安装及终端代理配置。</p>
+        </div>
+        <a class="step-link" href="#ai-tools">查看支持工具栈 →</a>
       </div>
-      <div class="feat">
-        <strong>全线 1× 流量倍率</strong>
-        <span>所有在线节点均按实际流量 1:1 扣除，无隐藏高倍率消耗。</span>
+
+      <div class="step-card">
+        <div>
+          <span class="step-num">4</span>
+          <h3>联调验收与持续护航</h3>
+          <p>实测代码生成、长上下文对话与 Agent 执行链路完全跑通，后续节点更新与客户端升级持续支持。</p>
+        </div>
+        <a class="step-link" href="#faq">查看协助方式 →</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="ai-tools">
+    <div class="sec-head">
+      <h2>覆盖主流 AI 编程与智能体工作流</h2>
+      <p>不仅保证网页端可用，更重点解决 CLI 终端代理、IDE 插件分流与长连接稳定性</p>
+    </div>
+
+    <div class="tool-grid">
+      <div class="tool-card">
+        <h3>OpenAI Codex / ChatGPT</h3>
+        <p>协助完成 Node / CLI 环境部署、终端 `HTTP_PROXY` 规则配置与账号登录授权，保障代码生成与重构流畅运行。</p>
+        <div class="tool-meta">包含：CLI 安装 + 终端代理调优</div>
+      </div>
+
+      <div class="tool-card">
+        <h3>Anthropic Claude / Claude Code</h3>
+        <p>针对长上下文交互与高并发文件读写优化港韩低抖动路由，协助配置 Claude Code 命令行与桌面端环境。</p>
+        <div class="tool-meta">包含：Claude Code 部署 + 节点优选</div>
+      </div>
+
+      <div class="tool-card">
+        <h3>Google Antigravity (AGY)</h3>
+        <p>协助完成工作站端 Antigravity 客户端安装、TUN / 增强模式分流配置与模型调用验证，确保 Agent 稳定执行任务。</p>
+        <div class="tool-meta">包含：AGY 安装 + 全链路连通测试</div>
       </div>
     </div>
   </section>
 
   <section id="nodes">
     <div class="sec-head">
-      <h2>当前在线节点</h2>
-      <p>购买任意套餐即可解锁以下全部 4 条 VLESS 线路，支持客户端自动测速优选</p>
+      <h2>当前在线专线节点</h2>
+      <p>开通任意套餐即可解锁以下全部 4 条 VLESS 线路，全线 1× 计费倍率，支持客户端自动测速优选</p>
     </div>
 
     <div class="table-wrap">
@@ -208,7 +271,7 @@ footer .foot-links a:hover{color:var(--ink)}
           <tr>
             <td><strong>香港-01 (阿里云)</strong></td>
             <td>VLESS</td>
-            <td>香港直连低延迟，日常办公、AI 对话与开发检索首选</td>
+            <td>香港直连低延迟，日常 Codex / Claude 对话与代码检索首选</td>
             <td>1×</td>
             <td><span class="pill-ok">在线</span></td>
           </tr>
@@ -222,7 +285,7 @@ footer .foot-links a:hover{color:var(--ink)}
           <tr>
             <td><strong>韩国优选-01</strong></td>
             <td>VLESS</td>
-            <td>首尔大带宽主力线路，适合 4K 流媒体与高频 AI 调用</td>
+            <td>首尔大带宽主力线路，适合高频 AI 调用与 4K 流媒体</td>
             <td>1×</td>
             <td><span class="pill-ok">在线</span></td>
           </tr>
@@ -240,8 +303,8 @@ footer .foot-links a:hover{color:var(--ink)}
 
   <section id="plans">
     <div class="sec-head">
-      <h2>订阅方案</h2>
-      <p>每月 100 GB 通用高速流量，支持月付、季付与年付灵活选择</p>
+      <h2>订阅方案（含 AI 环境协助）</h2>
+      <p>每月 100 GB 通用高速流量，全套餐均支持预约协助安装 Codex、Claude 与 Antigravity</p>
     </div>
 
     <div class="plan-grid">
@@ -253,8 +316,8 @@ footer .foot-links a:hover{color:var(--ink)}
           <ul class="plan-list">
             <li>每月 100 GB 高速流量（1× 倍率）</li>
             <li>解锁香港 + 韩国全部 4 条在线节点</li>
-            <li>支持一键订阅导入全平台客户端</li>
-            <li>到期按需续费，无隐性捆绑</li>
+            <li>含代理客户端下载与导入指导</li>
+            <li>支持协助安装 Codex / Claude / AGY</li>
           </ul>
         </div>
         <a class="btn btn-primary" href="https://go.1001058.xyz:8443" target="_blank" rel="noopener">前往控制台开通</a>
@@ -268,8 +331,8 @@ footer .foot-links a:hover{color:var(--ink)}
           <ul class="plan-list">
             <li>每月 100 GB 高速流量（月度重置）</li>
             <li>解锁香港 + 韩国全部 4 条在线节点</li>
-            <li>支持一键订阅导入全平台客户端</li>
-            <li>省去每月手动续费操作</li>
+            <li>含代理客户端下载与导入指导</li>
+            <li>支持协助安装 Codex / Claude / AGY</li>
           </ul>
         </div>
         <a class="btn btn-secondary" href="https://go.1001058.xyz:8443" target="_blank" rel="noopener">前往控制台开通</a>
@@ -278,13 +341,13 @@ footer .foot-links a:hover{color:var(--ink)}
       <div class="plan-card">
         <div>
           <div class="plan-name">基础年付套餐</div>
-          <div class="plan-desc">长期主力使用性价比之选，折合 ¥16.7 / 月</div>
+          <div class="plan-desc">长期主力工作站之选，折合 ¥16.7 / 月</div>
           <div class="plan-price">¥200 <span>/ 年</span></div>
           <ul class="plan-list">
             <li>每月 100 GB 高速流量（月度重置）</li>
             <li>解锁香港 + 韩国全部 4 条在线节点</li>
             <li>新增扩展节点自动同步至订阅</li>
-            <li>全年度稳定保障</li>
+            <li>全年 AI 工具网络与环境协助支持</li>
           </ul>
         </div>
         <a class="btn btn-secondary" href="https://go.1001058.xyz:8443" target="_blank" rel="noopener">前往控制台开通</a>
@@ -294,8 +357,8 @@ footer .foot-links a:hover{color:var(--ink)}
 
   <section id="clients">
     <div class="sec-head">
-      <h2>支持客户端</h2>
-      <p>主流全平台客户端原生兼容，导入订阅链接即可使用</p>
+      <h2>代理客户端下载与支持</h2>
+      <p>主流全平台客户端原生兼容 VLESS 协议，登录控制台后可直接一键导入订阅</p>
     </div>
 
     <div class="table-wrap">
@@ -304,34 +367,34 @@ footer .foot-links a:hover{color:var(--ink)}
           <tr>
             <th>客户端</th>
             <th>适用平台</th>
-            <th>VLESS 协议</th>
-            <th>订阅一键导入</th>
+            <th>适用说明</th>
+            <th>官方获取</th>
           </tr>
         </thead>
         <tbody>
           <tr>
-            <td><strong>Shadowrocket</strong></td>
-            <td>iOS / iPadOS</td>
-            <td><span class="pill-ok">原生支持</span></td>
-            <td><span class="pill-ok">支持</span></td>
+            <td><strong>Clash Verge Rev / Mihomo</strong></td>
+            <td>macOS / Windows / Linux</td>
+            <td>工作站主力推荐，支持 TUN 模式接管终端 CLI 流量</td>
+            <td><a href="https://github.com/clash-verge-rev/clash-verge-rev/releases" target="_blank" rel="noopener">GitHub Releases →</a></td>
           </tr>
           <tr>
-            <td><strong>Clash Meta (Mihomo)</strong></td>
-            <td>macOS / Windows / Android / Linux</td>
-            <td><span class="pill-ok">原生支持</span></td>
-            <td><span class="pill-ok">支持</span></td>
+            <td><strong>v2rayN</strong></td>
+            <td>Windows / macOS</td>
+            <td>轻量经典客户端，适合配合系统代理与命令行使用</td>
+            <td><a href="https://github.com/2dust/v2rayN/releases" target="_blank" rel="noopener">GitHub Releases →</a></td>
           </tr>
           <tr>
             <td><strong>Hiddify</strong></td>
             <td>全平台开源客户端</td>
-            <td><span class="pill-ok">原生支持</span></td>
-            <td><span class="pill-ok">支持</span></td>
+            <td>界面简洁，一键开启全局或分流，适合快速上手</td>
+            <td><a href="https://github.com/hiddify/hiddify-app/releases" target="_blank" rel="noopener">GitHub Releases →</a></td>
           </tr>
           <tr>
-            <td><strong>v2rayN</strong></td>
-            <td>Windows</td>
-            <td><span class="pill-ok">原生支持</span></td>
-            <td><span class="pill-ok">支持</span></td>
+            <td><strong>Shadowrocket</strong></td>
+            <td>iOS / iPadOS</td>
+            <td>移动端主力，App Store 外区账号直接下载</td>
+            <td><span class="pill-ok">App Store</span></td>
           </tr>
         </tbody>
       </table>
@@ -341,17 +404,17 @@ footer .foot-links a:hover{color:var(--ink)}
   <section id="faq">
     <div class="sec-head">
       <h2>常见说明</h2>
-      <p>订阅与使用注意事项</p>
+      <p>端到端开通与环境协助指南</p>
     </div>
 
     <div class="faq-grid">
       <div class="faq-item">
-        <h3>如何获取订阅与同步新上线节点？</h3>
-        <p>在用户控制台开通套餐后，复制专属订阅地址并导入客户端即可。后续有新节点上线或线路优化时，在客户端内点击「更新订阅」即可自动同步。</p>
+        <h3>开通套餐后如何获得 Codex / Claude / AGY 安装协助？</h3>
+        <p>在控制台完成充值开通后，联系对接技术人员即可预约远程协助（或工作站装机现场配置），帮你把代理规则、终端环境变量与 AI 工具一次性调通。</p>
       </div>
       <div class="faq-item">
-        <h3>香港节点和韩国节点如何选择？</h3>
-        <p>日常网页、AI 工具对话与低延迟需求优先使用「香港-01」或「香港-01 CF优选」；观看 4K 流媒体或大流量使用可随时切换「韩国优选-01 / 02」。</p>
+        <h3>为什么很多用户开了代理，终端里的 Codex / Claude 还是连不上？</h3>
+        <p>普通浏览器代理不会自动接管命令行终端。我们会为你开启客户端 TUN 增强模式或配置好终端代理变量，确保浏览器、IDE 与 CLI 工具全部稳定直通。</p>
       </div>
     </div>
   </section>
@@ -359,11 +422,11 @@ footer .foot-links a:hover{color:var(--ink)}
 
 <footer>
   <div class="foot-links">
-    <a href="#features">线路特性</a>
+    <a href="#workflow">端到端交付</a>
+    <a href="#ai-tools">AI 环境支持</a>
     <a href="#nodes">在线节点</a>
     <a href="#plans">订阅套餐</a>
-    <a href="#clients">支持客户端</a>
-    <a href="#faq">常见说明</a>
+    <a href="#clients">客户端下载</a>
   </div>
   <p>© 2026 GoNet · gonet.1001058.xyz</p>
 </footer>
