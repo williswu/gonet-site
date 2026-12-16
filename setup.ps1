@@ -97,7 +97,7 @@ if (-not $installedProxy) {
         "https://v6.gh-proxy.com/https://github.com/clash-verge-rev/clash-verge-rev/releases/download/v2.6.0/Clash.Verge_2.6.0_x64-setup.exe",
         "https://gonet.1001058.xyz/downloads/Clash.Verge_x64-setup.exe"
     )
-    $tmpExe = "$env:TEMP\Clash.Verge_x64-setup.exe"
+    $tmpExe = "$env:TEMP\ClashVerge-GoNet-$PID.exe"
     Remove-Item $tmpExe -Force -ErrorAction SilentlyContinue
     foreach ($u in $exeUrls) {
         & curl.exe -fL --progress-bar --max-time 180 $u -o $tmpExe
