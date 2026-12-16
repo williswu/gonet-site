@@ -73,9 +73,17 @@ else
   echo -e "  ${YELLOW}! 未检测到 Antigravity.app（如需使用 AGY，可联系技术协助安装）${NC}"
 fi
 
-# 4. Detect local proxy port (macOS scutil first, then common ports)
+# 4. Detect proxy client & local proxy port (macOS scutil first, then common ports)
 echo ""
-echo -e "${BLUE}[4/5] 检测本地代理端口并配置终端辅助命令...${NC}"
+echo -e "${BLUE}[4/5] 检测代理客户端与本地代理端口...${NC}"
+INSTALLED_APP=""
+for app in "Clash Verge.app" "Hiddify.app" "v2rayN.app" "Shadowrocket.app" "ClashX.app" "Surge.app"; do
+  if [[ -d "/Applications/$app" ]]; then
+    INSTALLED_APP="$app"
+    break
+  fi
+done
+
 DETECTED_PORT=""
 if command -v scutil >/dev/null 2>&1; then
   SC_PROXY="$(scutil --proxy 2>/dev/null || true)"
@@ -102,10 +110,13 @@ if [[ -n "$DETECTED_PORT" ]]; then
   export HTTP_PROXY="http://127.0.0.1:${DETECTED_PORT}"
   export HTTPS_PROXY="http://127.0.0.1:${DETECTED_PORT}"
   export ALL_PROXY="socks5://127.0.0.1:${DETECTED_PORT}"
+elif [[ -n "$INSTALLED_APP" ]]; then
+  echo -e "  ${YELLOW}! 已安装代理客户端 ($INSTALLED_APP)，但尚未开启代理端口${NC}"
+  echo "    请打开 $INSTALLED_APP，导入 GoNet 订阅并开启「系统代理」或「TUN 模式」。"
 else
-  echo -e "  ${YELLOW}! 未检测到常见本地代理端口 (7897/7890/10808)${NC}"
-  echo "    若你已开启 Clash Verge Rev 的 TUN 增强模式，可直接继续下一步测试；"
-  echo "    若尚未启动代理客户端，请先启动并导入 GoNet 订阅。"
+  echo -e "  ${YELLOW}! 当前尚未安装代理客户端（绝大多数新机默认如此）${NC}"
+  echo "    本地 AI 工具已就绪！下一步请安装代理客户端并导入 GoNet 订阅："
+  echo "    控制台地址: https://go.1001058.xyz:8443"
 fi
 
 PROXY_PORT_SAVE="${DETECTED_PORT:-7897}"
