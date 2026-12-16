@@ -1,5 +1,5 @@
 ﻿$ProgressPreference = 'SilentlyContinue'
-﻿# GoNet · Windows AI 工作站一键初始化与连通自检
+# GoNet · Windows AI 工作站一键初始化与连通自检
 $ErrorActionPreference = "Continue"
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 
