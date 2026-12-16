@@ -389,7 +389,7 @@ footer .foot-links a:hover{color:var(--ink)}
           <tr>
             <td><strong>Clash Verge Rev / Mihomo</strong></td>
             <td>macOS / Windows / Linux</td>
-            <td>国内直连高速下载：<a href="downloads/Clash.Verge_aarch64.dmg">macOS (M系列芯片)</a> · <a href="downloads/Clash.Verge_x64.dmg">macOS (Intel)</a>（Windows 版随单直发）</td>
+            <td>国内直连高速下载：<a href="downloads/Clash.Verge_aarch64.dmg">macOS (M系列芯片)</a> · <a href="downloads/Clash.Verge_x64.dmg">macOS (Intel)</a> · <a href="downloads/Clash.Verge_x64-setup.exe">Windows (x64)</a></td>
             <td><span class="pill-ok">国内直连可用</span></td>
           </tr>
           <tr>
@@ -416,13 +416,14 @@ footer .foot-links a:hover{color:var(--ink)}
 
     <div class="guarantee-box" style="margin-top: 20px;">
       <div style="flex:1;min-width:260px;">
-        <strong>macOS 一键装机与连通性自检脚本</strong>
-        <span>自动走国内 npmmirror 安装 Codex / Claude CLI、配置终端代理并检测三大 AI 平台连通状态：</span>
+        <strong>macOS / Windows 一键装机与连通性自检脚本</strong>
+        <span>自动安装 Clash Verge、走国内 npmmirror 装好 Codex / Claude CLI 并检测三大 AI 平台连通状态：</span>
         <div style="margin-top:10px;background:#1d1d1f;color:#f5f5f7;padding:10px 14px;border-radius:10px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;overflow-x:auto;">
-          <code id="setup-cmd">curl -fsSL https://gonet.1001058.xyz/setup.sh | bash</code>
+          <div><span style="color:#86868b;"># macOS：</span><code id="setup-cmd">curl -fsSL https://gonet.1001058.xyz/setup.sh | bash</code></div>
+          <div style="margin-top:6px;"><span style="color:#86868b;"># Windows (PowerShell)：</span><code id="setup-win-cmd">irm https://gonet.1001058.xyz/setup.ps1 | iex</code></div>
         </div>
       </div>
-      <button type="button" class="btn btn-primary" id="copy-setup-btn" onclick="navigator.clipboard.writeText(document.getElementById('setup-cmd').textContent).then(()=>{this.textContent='已复制命令';setTimeout(()=>this.textContent='复制安装命令',1800)})">复制安装命令</button>
+      <button type="button" class="btn btn-primary" id="copy-setup-btn" onclick="navigator.clipboard.writeText(document.getElementById('setup-cmd').textContent).then(()=>{this.textContent='已复制 macOS 命令';setTimeout(()=>this.textContent='复制 macOS 命令',1800)})">复制 macOS 命令</button>
     </div>
   </section>
 

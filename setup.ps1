@@ -1,0 +1,181 @@
+﻿# GoNet · Windows AI 工作站一键初始化与连通自检
+$ErrorActionPreference = "Continue"
+[Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+
+Write-Host ""
+Write-Host "==================================================" -ForegroundColor Blue
+Write-Host "  GoNet · Windows AI 工作站一键初始化与连通自检" -ForegroundColor Blue
+Write-Host "==================================================" -ForegroundColor Blue
+Write-Host ""
+
+$arch = $env:PROCESSOR_ARCHITECTURE
+Write-Host "[1/5] 系统环境: Windows ($arch)" -ForegroundColor Green
+
+# 2. Check / Install Node.js via domestic npmmirror
+Write-Host ""
+Write-Host "[2/5] 检查 Node.js 与 npm 环境..." -ForegroundColor Blue
+$nodeCmd = Get-Command node -ErrorAction SilentlyContinue
+if (-not $nodeCmd) {
+    $defaultNodeDir = "$env:ProgramFiles\nodejs"
+    if (Test-Path "$defaultNodeDir\node.exe") {
+        $env:PATH = "$defaultNodeDir;$env:PATH"
+        $nodeCmd = Get-Command node -ErrorAction SilentlyContinue
+    }
+}
+
+if ($nodeCmd) {
+    $nv = & node -v
+    $npmv = & npm -v
+    Write-Host "  ✓ Node.js $nv / npm $npmv" -ForegroundColor Green
+} else {
+    Write-Host "  ! 未检测到 Node.js，正在从国内 npmmirror 镜像下载安装 LTS 版本..." -ForegroundColor Yellow
+    $nodeMsiUrl = "https://npmmirror.com/mirrors/node/v22.14.0/node-v22.14.0-x64.msi"
+    $tmpNodeMsi = "$env:TEMP\node-gonet-x64.msi"
+    try {
+        Invoke-WebRequest -Uri $nodeMsiUrl -OutFile $tmpNodeMsi -UseBasicParsing -TimeoutSec 120
+        $p = Start-Process msiexec.exe -ArgumentList "/i `"$tmpNodeMsi`" /qn /norestart" -Wait -PassThru
+        if ($p.ExitCode -eq 0 -or (Test-Path "$env:ProgramFiles\nodejs\node.exe")) {
+            $env:PATH = "$env:ProgramFiles\nodejs;$env:APPDATA\npm;$env:PATH"
+            Write-Host "  ✓ Node.js 安装成功 ($(& node -v))" -ForegroundColor Green
+        } else {
+            Write-Host "  ! Node.js 静默安装需要管理员权限，请手动下载安装: $nodeMsiUrl" -ForegroundColor Yellow
+        }
+        Remove-Item $tmpNodeMsi -Force -ErrorAction SilentlyContinue
+    } catch {
+        Write-Host "  ! Node.js 下载或安装失败，可手动下载: $nodeMsiUrl" -ForegroundColor Yellow
+    }
+}
+
+# 3. Install Codex & Claude Code via npmmirror
+Write-Host ""
+Write-Host "[3/5] 通过国内镜像 (npmmirror) 检查/安装 AI CLI 工具..." -ForegroundColor Blue
+$npmReg = "https://registry.npmmirror.com"
+if (Test-Path "$env:APPDATA\npm") {
+    $env:PATH = "$env:APPDATA\npm;$env:PATH"
+}
+
+function Install-AiCli {
+    param([string]$Pkg, [string]$Bin, [string]$Label)
+    $exists = Get-Command $Bin -ErrorAction SilentlyContinue
+    if ($exists) {
+        Write-Host "  ✓ $Label 已安装 ($($exists.Source))" -ForegroundColor Green
+        return
+    }
+    $npmCmd = Get-Command npm -ErrorAction SilentlyContinue
+    if ($npmCmd) {
+        Write-Host "  正在安装 $Label ($Pkg)..."
+        & npm install -g $Pkg --registry=$npmReg 2>$null | Out-Null
+        $existsAfter = Get-Command $Bin -ErrorAction SilentlyContinue
+        if ($existsAfter) {
+            Write-Host "  ✓ $Label 安装成功" -ForegroundColor Green
+        } else {
+            Write-Host "  ! $Label 安装未完成，可手动执行: npm install -g $Pkg --registry=$npmReg" -ForegroundColor Yellow
+        }
+    } else {
+        Write-Host "  ! 跳过 $Label（需先安装 Node.js）" -ForegroundColor Yellow
+    }
+}
+
+Install-AiCli -Pkg "@openai/codex" -Bin "codex" -Label "OpenAI Codex CLI"
+Install-AiCli -Pkg "@anthropic-ai/claude-code" -Bin "claude" -Label "Claude Code CLI"
+
+# 4. Detect / Install Clash Verge Rev & check proxy port
+Write-Host ""
+Write-Host "[4/5] 检测代理客户端与本地代理端口..." -ForegroundColor Blue
+$clashPaths = @(
+    "$env:LOCALAPPDATA\Programs\Clash Verge\clash-verge.exe",
+    "$env:ProgramFiles\Clash Verge\clash-verge.exe",
+    "$env:LOCALAPPDATA\Clash Verge\clash-verge.exe"
+)
+$installedProxy = $clashPaths | Where-Object { Test-Path $_ } | Select-Object -First 1
+
+if (-not $installedProxy) {
+    Write-Host "  ! 当前尚未安装代理客户端，正在从国内直连节点下载 Clash Verge Rev..." -ForegroundColor Yellow
+    $exeUrl = "https://gonet.1001058.xyz/downloads/Clash.Verge_x64-setup.exe"
+    $tmpExe = "$env:TEMP\Clash.Verge_x64-setup.exe"
+    try {
+        Invoke-WebRequest -Uri $exeUrl -OutFile $tmpExe -UseBasicParsing -TimeoutSec 180
+        Write-Host "  正在安装 Clash Verge Rev..."
+        Start-Process -FilePath $tmpExe -ArgumentList "/S" -Wait -ErrorAction SilentlyContinue
+        $installedProxy = $clashPaths | Where-Object { Test-Path $_ } | Select-Object -First 1
+        if ($installedProxy) {
+            Write-Host "  ✓ 已自动安装 Clash Verge Rev ($installedProxy)" -ForegroundColor Green
+            Start-Process -FilePath $installedProxy -ErrorAction SilentlyContinue
+            Write-Host "  ✓ 已启动 Clash Verge！请登录控制台导入订阅并开启「系统代理」或「TUN 模式」：" -ForegroundColor Green
+            Write-Host "    https://go.1001058.xyz:8443"
+        } else {
+            Write-Host "  ! 安装包已下载至 $tmpExe，请双击完成安装后启动" -ForegroundColor Yellow
+        }
+    } catch {
+        Write-Host "  ! 下载安装包超时，请访问网页手动下载: https://gonet.1001058.xyz/#clients" -ForegroundColor Yellow
+    }
+} else {
+    Write-Host "  ✓ 已检测到代理客户端: $installedProxy" -ForegroundColor Green
+}
+
+# Detect Windows system proxy or common local proxy ports
+$detectedProxy = $null
+try {
+    $reg = Get-ItemProperty -Path "HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings" -ErrorAction SilentlyContinue
+    if ($reg.ProxyEnable -eq 1 -and $reg.ProxyServer) {
+        $srv = $reg.ProxyServer -replace '^http=','' -split ';' | Select-Object -First 1
+        $detectedProxy = "http://$srv"
+    }
+} catch {}
+
+if (-not $detectedProxy) {
+    foreach ($p in @(7897, 7890, 7891, 10808, 10809, 20171)) {
+        try {
+            $tcp = New-Object System.Net.Sockets.TcpClient
+            $iar = $tcp.BeginConnect("127.0.0.1", $p, $null, $null)
+            if ($iar.AsyncWaitHandle.WaitOne(200, $false) -and $tcp.Connected) {
+                $tcp.Close()
+                $detectedProxy = "http://127.0.0.1:$p"
+                break
+            }
+            $tcp.Close()
+        } catch {}
+    }
+}
+
+if ($detectedProxy) {
+    Write-Host "  ✓ 检测到本地代理: $detectedProxy" -ForegroundColor Green
+    $env:HTTP_PROXY = $detectedProxy
+    $env:HTTPS_PROXY = $detectedProxy
+} else {
+    Write-Host "  ! 暂未检测到运行中的本地代理端口（请开启「系统代理」或「TUN 模式」）" -ForegroundColor Yellow
+}
+
+# 5. Connectivity check
+Write-Host ""
+Write-Host "[5/5] 正在测试三大 AI 平台接口连通性..." -ForegroundColor Blue
+$failCount = 0
+
+function Test-Endpoint {
+    param([string]$Name, [string]$Url)
+    try {
+        $code = & curl.exe -sI --max-time 6 -o NUL -w "%{http_code}" $Url 2>$null
+        $code = ($code -replace '[^0-9]', '')
+        if ($code -and $code -ne "000") {
+            Write-Host "  [PASS] $Name ($Url) -> HTTP $code" -ForegroundColor Green
+            return $true
+        }
+    } catch {}
+    Write-Host "  [FAIL] $Name ($Url) -> 无法连通（请确认已导入 GoNet 订阅并开启代理 / TUN 模式）" -ForegroundColor Red
+    return $false
+}
+
+if (-not (Test-Endpoint -Name "OpenAI (Codex)" -Url "https://api.openai.com")) { $failCount++ }
+if (-not (Test-Endpoint -Name "Anthropic (Claude)" -Url "https://api.anthropic.com")) { $failCount++ }
+if (-not (Test-Endpoint -Name "Google AI (AGY)" -Url "https://generativelanguage.googleapis.com")) { $failCount++ }
+
+Write-Host ""
+Write-Host "==================================================" -ForegroundColor Blue
+if ($failCount -eq 0) {
+    Write-Host "  ✓ 全部 3 项连通性测试通过！可直接运行 codex 或 claude" -ForegroundColor Green
+} else {
+    Write-Host "  ! 有 $failCount 项未连通。请先打开 Clash Verge 导入 GoNet 订阅" -ForegroundColor Yellow
+    Write-Host "  并开启「系统代理」或「TUN 模式」后，重新运行本脚本复测。" -ForegroundColor Yellow
+}
+Write-Host "==================================================" -ForegroundColor Blue
+Write-Host ""
