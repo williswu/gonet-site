@@ -1,0 +1,149 @@
+#!/usr/bin/env bash
+set -u
+
+GREEN='\033[0;32m'
+YELLOW='\033[1;33m'
+RED='\033[0;31m'
+BLUE='\033[0;34m'
+NC='\033[0m'
+
+echo ""
+echo -e "${BLUE}==================================================${NC}"
+echo -e "${BLUE}  GoNet · macOS AI 工作站一键初始化与连通自检${NC}"
+echo -e "${BLUE}==================================================${NC}"
+echo ""
+
+OS_NAME="$(uname -s)"
+ARCH_NAME="$(uname -m)"
+if [[ "$OS_NAME" != "Darwin" ]]; then
+  echo -e "${RED}[错误] 当前脚本仅适用于 macOS，检测到系统: $OS_NAME${NC}"
+  exit 1
+fi
+echo -e "${GREEN}[1/5] 系统环境${NC}: macOS ($ARCH_NAME)"
+
+# 2. Check Node.js & npm
+echo ""
+echo -e "${BLUE}[2/5] 检查 Node.js 与 npm 环境...${NC}"
+if command -v node >/dev/null 2>&1 && command -v npm >/dev/null 2>&1; then
+  echo -e "  ${GREEN}✓${NC} Node.js $(node -v) / npm $(npm -v)"
+else
+  echo -e "  ${YELLOW}! 未检测到 Node.js${NC}"
+  if command -v brew >/dev/null 2>&1; then
+    echo "  正在通过 Homebrew 安装 Node.js..."
+    HOMEBREW_API_DOMAIN="https://mirrors.tuna.tsinghua.edu.cn/homebrew-bottles/api" \
+    HOMEBREW_BOTTLE_DOMAIN="https://mirrors.tuna.tsinghua.edu.cn/homebrew-bottles" \
+    brew install node || true
+  else
+    echo -e "  ${YELLOW}请先安装 Node.js（国内镜像直连下载）:${NC}"
+    echo "  https://npmmirror.com/mirrors/node/latest-v22.x/"
+    echo "  安装完成后重新运行本脚本即可。"
+  fi
+fi
+
+# 3. Install Codex & Claude Code via npmmirror
+echo ""
+echo -e "${BLUE}[3/5] 通过国内镜像 (npmmirror) 检查/安装 AI CLI 工具...${NC}"
+NPM_REG="https://registry.npmmirror.com"
+
+install_cli() {
+  local pkg="$1"
+  local bin="$2"
+  local label="$3"
+  if command -v "$bin" >/dev/null 2>&1; then
+    echo -e "  ${GREEN}✓${NC} $label 已安装 ($(command -v "$bin"))"
+  elif command -v npm >/dev/null 2>&1; then
+    echo "  正在安装 $label ($pkg)..."
+    if npm install -g "$pkg" --registry="$NPM_REG" >/dev/null 2>&1; then
+      echo -e "  ${GREEN}✓${NC} $label 安装成功"
+    else
+      echo -e "  ${YELLOW}! $label 全局安装可能需要权限，可手动执行:${NC}"
+      echo "    sudo npm install -g $pkg --registry=$NPM_REG"
+    fi
+  else
+    echo -e "  ${YELLOW}! 跳过 $label（需先安装 Node.js）${NC}"
+  fi
+}
+
+install_cli "@openai/codex" "codex" "OpenAI Codex CLI"
+install_cli "@anthropic-ai/claude-code" "claude" "Claude Code CLI"
+
+if [[ -d "/Applications/Antigravity.app" ]] || command -v agy >/dev/null 2>&1; then
+  echo -e "  ${GREEN}✓${NC} Antigravity (AGY) 已安装"
+else
+  echo -e "  ${YELLOW}! 未检测到 Antigravity.app（如需使用 AGY，可联系技术协助安装）${NC}"
+fi
+
+# 4. Detect local proxy port & configure zsh helper
+echo ""
+echo -e "${BLUE}[4/5] 检测本地代理端口并配置终端辅助命令...${NC}"
+DETECTED_PORT=""
+for p in 7897 7890 10808 10809 6152 7891; do
+  if nc -z 127.0.0.1 "$p" >/dev/null 2>&1; then
+    DETECTED_PORT="$p"
+    break
+  fi
+done
+
+ZSHRC="$HOME/.zshrc"
+touch "$ZSHRC"
+if [[ -n "$DETECTED_PORT" ]]; then
+  echo -e "  ${GREEN}✓${NC} 检测到本地代理端口: 127.0.0.1:${DETECTED_PORT}"
+  export HTTP_PROXY="http://127.0.0.1:${DETECTED_PORT}"
+  export HTTPS_PROXY="http://127.0.0.1:${DETECTED_PORT}"
+  export ALL_PROXY="socks5://127.0.0.1:${DETECTED_PORT}"
+else
+  echo -e "  ${YELLOW}! 未检测到常见本地代理端口 (7897/7890/10808)${NC}"
+  echo "    若你已开启 Clash Verge Rev 的 TUN 增强模式，可直接继续下一步测试；"
+  echo "    若尚未启动代理客户端，请先启动并导入 GoNet 订阅。"
+fi
+
+PROXY_PORT_SAVE="${DETECTED_PORT:-7897}"
+if ! grep -q "# >>> GoNet proxy helper >>>" "$ZSHRC" 2>/dev/null; then
+  cat >> "$ZSHRC" <<EOF
+
+# >>> GoNet proxy helper >>>
+proxy_on() {
+  local port="\${1:-${PROXY_PORT_SAVE}}"
+  export HTTP_PROXY="http://127.0.0.1:\$port"
+  export HTTPS_PROXY="http://127.0.0.1:\$port"
+  export ALL_PROXY="socks5://127.0.0.1:\$port"
+  echo "终端代理已开启 (127.0.0.1:\$port)"
+}
+proxy_off() {
+  unset HTTP_PROXY HTTPS_PROXY ALL_PROXY http_proxy https_proxy all_proxy
+  echo "终端代理已关闭"
+}
+# <<< GoNet proxy helper <<<
+EOF
+  echo -e "  ${GREEN}✓${NC} 已写入 proxy_on / proxy_off 快捷命令到 ~/.zshrc"
+else
+  echo -e "  ${GREEN}✓${NC} ~/.zshrc 已包含 GoNet 代理快捷命令"
+fi
+
+# 5. Connectivity test
+echo ""
+echo -e "${BLUE}[5/5] 正在测试三大 AI 平台接口连通性...${NC}"
+
+check_endpoint() {
+  local name="$1"
+  local url="$2"
+  local code
+  code="$(curl -sI --max-time 6 -o /dev/null -w "%{http_code}" "$url" 2>/dev/null || echo "000")"
+  if [[ "$code" != "000" ]]; then
+    echo -e "  ${GREEN}[PASS]${NC} $name ($url) -> HTTP $code"
+  else
+    echo -e "  ${RED}[FAIL]${NC} $name ($url) -> 无法连通（请确认已导入订阅并开启代理 / TUN 模式）"
+  fi
+}
+
+check_endpoint "OpenAI (Codex)" "https://api.openai.com"
+check_endpoint "Anthropic (Claude)" "https://api.anthropic.com"
+check_endpoint "Google AI (AGY)" "https://generativelanguage.googleapis.com"
+
+echo ""
+echo -e "${BLUE}==================================================${NC}"
+echo "  自检完成！若三项均为 [PASS]，可直接运行:"
+echo "    source ~/.zshrc && proxy_on"
+echo "    codex   或   claude"
+echo -e "${BLUE}==================================================${NC}"
+echo ""

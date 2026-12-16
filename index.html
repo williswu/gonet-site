@@ -413,6 +413,17 @@ footer .foot-links a:hover{color:var(--ink)}
         </tbody>
       </table>
     </div>
+
+    <div class="guarantee-box" style="margin-top: 20px;">
+      <div style="flex:1;min-width:260px;">
+        <strong>macOS 一键装机与连通性自检脚本</strong>
+        <span>自动走国内 npmmirror 安装 Codex / Claude CLI、配置终端代理并检测三大 AI 平台连通状态：</span>
+        <div style="margin-top:10px;background:#1d1d1f;color:#f5f5f7;padding:10px 14px;border-radius:10px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;overflow-x:auto;">
+          <code id="setup-cmd">curl -fsSL https://gonet.1001058.xyz/setup.sh | bash</code>
+        </div>
+      </div>
+      <button type="button" class="btn btn-primary" id="copy-setup-btn" onclick="navigator.clipboard.writeText(document.getElementById('setup-cmd').textContent).then(()=>{this.textContent='已复制命令';setTimeout(()=>this.textContent='复制安装命令',1800)})">复制安装命令</button>
+    </div>
   </section>
 
   <section id="nodes">
