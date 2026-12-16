@@ -116,15 +116,28 @@ elif [[ -n "$INSTALLED_APP" ]]; then
 else
   if [[ "$ARCH_NAME" == "arm64" ]]; then
     DMG_NAME="Clash.Verge_aarch64.dmg"
+    GH_DMG="Clash.Verge_2.6.0_aarch64.dmg"
   else
     DMG_NAME="Clash.Verge_x64.dmg"
+    GH_DMG="Clash.Verge_2.6.0_x64.dmg"
   fi
   echo -e "  ${YELLOW}! 当前尚未安装代理客户端，正在下载 Clash Verge Rev (${DMG_NAME})，请稍候...${NC}"
-  DMG_URL="https://gonet.1001058.xyz/downloads/${DMG_NAME}"
   TMP_DMG="/tmp/ClashVerge-GoNet.dmg"
   MNT_DIR="/tmp/clash-verge-mnt"
+  rm -f "$TMP_DMG"
+  DL_OK=0
+  for DMG_URL in \
+    "https://gh-proxy.com/https://github.com/clash-verge-rev/clash-verge-rev/releases/download/v2.6.0/${GH_DMG}" \
+    "https://v6.gh-proxy.com/https://github.com/clash-verge-rev/clash-verge-rev/releases/download/v2.6.0/${GH_DMG}" \
+    "https://gonet.1001058.xyz/downloads/${DMG_NAME}"; do
+    if curl -fL --progress-bar --max-time 180 "$DMG_URL" -o "$TMP_DMG"; then
+      DL_OK=1
+      break
+    fi
+    rm -f "$TMP_DMG"
+  done
 
-  if curl -fL --progress-bar --max-time 300 "$DMG_URL" -o "$TMP_DMG"; then
+  if [[ "$DL_OK" -eq 1 ]]; then
     mkdir -p "$MNT_DIR"
     if hdiutil attach "$TMP_DMG" -mountpoint "$MNT_DIR" -nobrowse -quiet; then
       if [[ -d "$MNT_DIR/Clash Verge.app" ]]; then

@@ -92,10 +92,21 @@ $installedProxy = $clashPaths | Where-Object { Test-Path $_ } | Select-Object -F
 
 if (-not $installedProxy) {
     Write-Host "  ! 当前尚未安装代理客户端，正在下载 Clash Verge Rev (约 58MB)，请稍候..." -ForegroundColor Yellow
-    $exeUrl = "https://gonet.1001058.xyz/downloads/Clash.Verge_x64-setup.exe"
+    $exeUrls = @(
+        "https://gh-proxy.com/https://github.com/clash-verge-rev/clash-verge-rev/releases/download/v2.6.0/Clash.Verge_2.6.0_x64-setup.exe",
+        "https://v6.gh-proxy.com/https://github.com/clash-verge-rev/clash-verge-rev/releases/download/v2.6.0/Clash.Verge_2.6.0_x64-setup.exe",
+        "https://gonet.1001058.xyz/downloads/Clash.Verge_x64-setup.exe"
+    )
     $tmpExe = "$env:TEMP\Clash.Verge_x64-setup.exe"
-    & curl.exe -fL --progress-bar --max-time 300 $exeUrl -o $tmpExe
-    if ($LASTEXITCODE -eq 0 -and (Test-Path $tmpExe)) {
+    Remove-Item $tmpExe -Force -ErrorAction SilentlyContinue
+    foreach ($u in $exeUrls) {
+        & curl.exe -fL --progress-bar --max-time 180 $u -o $tmpExe
+        if ($LASTEXITCODE -eq 0 -and (Test-Path $tmpExe) -and ((Get-Item $tmpExe).Length -gt 10000000)) {
+            break
+        }
+        Remove-Item $tmpExe -Force -ErrorAction SilentlyContinue
+    }
+    if (Test-Path $tmpExe) {
         Write-Host "  正在安装 Clash Verge Rev..."
         Start-Process -FilePath $tmpExe -ArgumentList "/S" -Wait -ErrorAction SilentlyContinue
         $installedProxy = $clashPaths | Where-Object { Test-Path $_ } | Select-Object -First 1
