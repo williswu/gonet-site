@@ -1,3 +1,4 @@
+﻿$ProgressPreference = 'SilentlyContinue'
 ﻿# GoNet · Windows AI 工作站一键初始化与连通自检
 $ErrorActionPreference = "Continue"
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
@@ -32,7 +33,7 @@ if ($nodeCmd) {
     $nodeMsiUrl = "https://npmmirror.com/mirrors/node/v22.14.0/node-v22.14.0-x64.msi"
     $tmpNodeMsi = "$env:TEMP\node-gonet-x64.msi"
     try {
-        Invoke-WebRequest -Uri $nodeMsiUrl -OutFile $tmpNodeMsi -UseBasicParsing -TimeoutSec 120
+        & curl.exe -fL --max-time 120 $nodeMsiUrl -o $tmpNodeMsi
         $p = Start-Process msiexec.exe -ArgumentList "/i `"$tmpNodeMsi`" /qn /norestart" -Wait -PassThru
         if ($p.ExitCode -eq 0 -or (Test-Path "$env:ProgramFiles\nodejs\node.exe")) {
             $env:PATH = "$env:ProgramFiles\nodejs;$env:APPDATA\npm;$env:PATH"
@@ -94,7 +95,7 @@ if (-not $installedProxy) {
     $exeUrl = "https://gonet.1001058.xyz/downloads/Clash.Verge_x64-setup.exe"
     $tmpExe = "$env:TEMP\Clash.Verge_x64-setup.exe"
     try {
-        Invoke-WebRequest -Uri $exeUrl -OutFile $tmpExe -UseBasicParsing -TimeoutSec 180
+        & curl.exe -fL --max-time 180 $exeUrl -o $tmpExe
         Write-Host "  正在安装 Clash Verge Rev..."
         Start-Process -FilePath $tmpExe -ArgumentList "/S" -Wait -ErrorAction SilentlyContinue
         $installedProxy = $clashPaths | Where-Object { Test-Path $_ } | Select-Object -First 1
