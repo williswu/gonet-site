@@ -114,17 +114,17 @@ elif [[ -n "$INSTALLED_APP" ]]; then
   echo -e "  ${YELLOW}! 已安装代理客户端 ($INSTALLED_APP)，但尚未开启代理端口${NC}"
   echo "    请打开 $INSTALLED_APP，导入 GoNet 订阅并开启「系统代理」或「TUN 模式」。"
 else
-  echo -e "  ${YELLOW}! 当前尚未安装代理客户端，正在从国内直连节点下载 Clash Verge Rev...${NC}"
   if [[ "$ARCH_NAME" == "arm64" ]]; then
     DMG_NAME="Clash.Verge_aarch64.dmg"
   else
     DMG_NAME="Clash.Verge_x64.dmg"
   fi
+  echo -e "  ${YELLOW}! 当前尚未安装代理客户端，正在下载 Clash Verge Rev (${DMG_NAME})，请稍候...${NC}"
   DMG_URL="https://gonet.1001058.xyz/downloads/${DMG_NAME}"
   TMP_DMG="/tmp/ClashVerge-GoNet.dmg"
   MNT_DIR="/tmp/clash-verge-mnt"
 
-  if curl -fL --progress-bar --max-time 180 "$DMG_URL" -o "$TMP_DMG"; then
+  if curl -fL --progress-bar --max-time 300 "$DMG_URL" -o "$TMP_DMG"; then
     mkdir -p "$MNT_DIR"
     if hdiutil attach "$TMP_DMG" -mountpoint "$MNT_DIR" -nobrowse -quiet; then
       if [[ -d "$MNT_DIR/Clash Verge.app" ]]; then

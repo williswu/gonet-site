@@ -91,11 +91,11 @@ $clashPaths = @(
 $installedProxy = $clashPaths | Where-Object { Test-Path $_ } | Select-Object -First 1
 
 if (-not $installedProxy) {
-    Write-Host "  ! 当前尚未安装代理客户端，正在从国内直连节点下载 Clash Verge Rev..." -ForegroundColor Yellow
+    Write-Host "  ! 当前尚未安装代理客户端，正在下载 Clash Verge Rev (约 58MB)，请稍候..." -ForegroundColor Yellow
     $exeUrl = "https://gonet.1001058.xyz/downloads/Clash.Verge_x64-setup.exe"
     $tmpExe = "$env:TEMP\Clash.Verge_x64-setup.exe"
-    try {
-        & curl.exe -fL --max-time 180 $exeUrl -o $tmpExe
+    & curl.exe -fL --progress-bar --max-time 300 $exeUrl -o $tmpExe
+    if ($LASTEXITCODE -eq 0 -and (Test-Path $tmpExe)) {
         Write-Host "  正在安装 Clash Verge Rev..."
         Start-Process -FilePath $tmpExe -ArgumentList "/S" -Wait -ErrorAction SilentlyContinue
         $installedProxy = $clashPaths | Where-Object { Test-Path $_ } | Select-Object -First 1
@@ -107,8 +107,8 @@ if (-not $installedProxy) {
         } else {
             Write-Host "  ! 安装包已下载至 $tmpExe，请双击完成安装后启动" -ForegroundColor Yellow
         }
-    } catch {
-        Write-Host "  ! 下载安装包超时，请访问网页手动下载: https://gonet.1001058.xyz/#clients" -ForegroundColor Yellow
+    } else {
+        Write-Host "  ! 下载安装包失败或超时，请访问网页手动下载: https://gonet.1001058.xyz/#clients" -ForegroundColor Yellow
     }
 } else {
     Write-Host "  ✓ 已检测到代理客户端: $installedProxy" -ForegroundColor Green
