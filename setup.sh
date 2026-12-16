@@ -40,42 +40,9 @@ else
   fi
 fi
 
-# 3. Install Codex & Claude Code via npmmirror
+# 3. Detect / Install proxy client & local proxy port (macOS scutil first, then common ports)
 echo ""
-echo -e "${BLUE}[3/5] 通过国内镜像 (npmmirror) 检查/安装 AI CLI 工具...${NC}"
-NPM_REG="https://registry.npmmirror.com"
-
-install_cli() {
-  local pkg="$1"
-  local bin="$2"
-  local label="$3"
-  if command -v "$bin" >/dev/null 2>&1; then
-    echo -e "  ${GREEN}✓${NC} $label 已安装 ($(command -v "$bin"))"
-  elif command -v npm >/dev/null 2>&1; then
-    echo "  正在安装 $label ($pkg)..."
-    if npm install -g "$pkg" --registry="$NPM_REG" >/dev/null 2>&1; then
-      echo -e "  ${GREEN}✓${NC} $label 安装成功"
-    else
-      echo -e "  ${YELLOW}! $label 全局安装可能需要权限，可手动执行:${NC}"
-      echo "    sudo npm install -g $pkg --registry=$NPM_REG"
-    fi
-  else
-    echo -e "  ${YELLOW}! 跳过 $label（需先安装 Node.js）${NC}"
-  fi
-}
-
-install_cli "@openai/codex" "codex" "OpenAI Codex CLI"
-install_cli "@anthropic-ai/claude-code" "claude" "Claude Code CLI"
-
-if [[ -d "/Applications/Antigravity.app" ]] || command -v agy >/dev/null 2>&1; then
-  echo -e "  ${GREEN}✓${NC} Antigravity (AGY) 已安装"
-else
-  echo -e "  ${YELLOW}! 未检测到 Antigravity.app（如需使用 AGY，可联系技术协助安装）${NC}"
-fi
-
-# 4. Detect proxy client & local proxy port (macOS scutil first, then common ports)
-echo ""
-echo -e "${BLUE}[4/5] 检测代理客户端与本地代理端口...${NC}"
+echo -e "${BLUE}[3/5] 检测代理客户端与本地代理端口...${NC}"
 INSTALLED_APP=""
 for app in "Clash Verge.app" "Hiddify.app" "v2rayN.app" "Shadowrocket.app" "ClashX.app" "Surge.app"; do
   if [[ -d "/Applications/$app" ]]; then
@@ -111,8 +78,7 @@ if [[ -n "$DETECTED_PORT" ]]; then
   export HTTPS_PROXY="http://127.0.0.1:${DETECTED_PORT}"
   export ALL_PROXY="socks5://127.0.0.1:${DETECTED_PORT}"
 elif [[ -n "$INSTALLED_APP" ]]; then
-  echo -e "  ${YELLOW}! 已安装代理客户端 ($INSTALLED_APP)，但尚未开启代理端口${NC}"
-  echo "    请打开 $INSTALLED_APP，导入 GoNet 订阅并开启「系统代理」或「TUN 模式」。"
+  echo -e "  ${YELLOW}! 已安装代理客户端 ($INSTALLED_APP)，但尚未开启代理端口（如已开启 TUN 模式可忽略）${NC}"
 else
   if [[ "$ARCH_NAME" == "arm64" ]]; then
     DMG_NAME="Clash.Verge_aarch64.dmg"
@@ -181,6 +147,94 @@ EOF
   echo -e "  ${GREEN}✓${NC} 已写入 proxy_on / proxy_off 快捷命令到 ~/.zshrc"
 else
   echo -e "  ${GREEN}✓${NC} ~/.zshrc 已包含 GoNet 代理快捷命令"
+fi
+
+# 4. Select & Install AI Clients (Codex / Claude / Antigravity)
+echo ""
+echo -e "${BLUE}[4/5] 选择并安装 AI 客户端...${NC}"
+echo "  [1] OpenAI Codex CLI"
+echo "  [2] Claude Code CLI"
+echo "  [3] Google Antigravity (AGY) 桌面端"
+echo "  [0] 暂不安装，直接进行连通性检测"
+
+CLIENT_CHOICE=""
+if [[ -r /dev/tty ]]; then
+  read -r -p "  请输入编号（可多选如 1 2 3，直接回车默认全部安装）: " CLIENT_CHOICE </dev/tty || true
+fi
+if [[ -z "${CLIENT_CHOICE// /}" ]]; then
+  CLIENT_CHOICE="1 2 3"
+fi
+
+NPM_REG="https://registry.npmmirror.com"
+install_cli() {
+  local pkg="$1"
+  local bin="$2"
+  local label="$3"
+  if command -v "$bin" >/dev/null 2>&1; then
+    echo -e "  ${GREEN}✓${NC} $label 已安装 ($(command -v "$bin"))"
+  elif command -v npm >/dev/null 2>&1; then
+    echo "  正在通过国内镜像安装 $label ($pkg)..."
+    if npm install -g "$pkg" --registry="$NPM_REG" >/dev/null 2>&1; then
+      echo -e "  ${GREEN}✓${NC} $label 安装成功"
+    else
+      echo -e "  ${YELLOW}! $label 全局安装可能需要权限，可手动执行:${NC}"
+      echo "    sudo npm install -g $pkg --registry=$NPM_REG"
+    fi
+  else
+    echo -e "  ${YELLOW}! 跳过 $label（需先安装 Node.js）${NC}"
+  fi
+}
+
+install_agy() {
+  if [[ -d "/Applications/Antigravity.app" ]] || command -v agy >/dev/null 2>&1; then
+    echo -e "  ${GREEN}✓${NC} Antigravity (AGY) 已安装"
+    return
+  fi
+  echo "  正在检查 Antigravity (AGY) 下载通道..."
+  local dl_page agy_url tmp_agy mnt_agy
+  dl_page="$(curl -fsSL --max-time 8 "https://antigravity.google/download" 2>/dev/null || true)"
+  if [[ "$ARCH_NAME" == "arm64" ]]; then
+    agy_url="$(echo "$dl_page" | grep -Eo 'https://storage\.googleapis\.com/[^"'\'' ]+darwin-arm/Antigravity\.dmg' | head -n 1 || true)"
+    [[ -z "$agy_url" ]] && agy_url="https://storage.googleapis.com/antigravity-public/antigravity-hub/2.41.1-6030960702128128/darwin-arm/Antigravity.dmg"
+  else
+    agy_url="$(echo "$dl_page" | grep -Eo 'https://storage\.googleapis\.com/[^"'\'' ]+darwin-x64/Antigravity\.dmg' | head -n 1 || true)"
+    [[ -z "$agy_url" ]] && agy_url="https://storage.googleapis.com/antigravity-public/antigravity-hub/2.41.1-6030960702128128/darwin-x64/Antigravity.dmg"
+  fi
+
+  if [[ -z "$dl_page" ]]; then
+    echo -e "  ${YELLOW}! Antigravity 安装包需在代理/TUN 模式下下载：${NC}"
+    echo "    请先在 Clash Verge 中导入 GoNet 订阅并开启「TUN 模式」，然后重新运行本脚本选择 [3] 即可自动安装。"
+    echo "    官网下载地址: https://antigravity.google/download"
+    return
+  fi
+
+  echo "  正在下载 Antigravity (AGY) 桌面端..."
+  tmp_agy="/tmp/Antigravity-GoNet.dmg"
+  mnt_agy="/tmp/agy-mnt"
+  rm -f "$tmp_agy"
+  if curl -fL --progress-bar --max-time 240 "$agy_url" -o "$tmp_agy"; then
+    mkdir -p "$mnt_agy"
+    if hdiutil attach "$tmp_agy" -mountpoint "$mnt_agy" -nobrowse -quiet; then
+      if [[ -d "$mnt_agy/Antigravity.app" ]]; then
+        rm -rf "/Applications/Antigravity.app"
+        cp -R "$mnt_agy/Antigravity.app" "/Applications/"
+        xattr -dr com.apple.quarantine "/Applications/Antigravity.app" >/dev/null 2>&1 || true
+        echo -e "  ${GREEN}✓${NC} Antigravity.app 已安装到 /Applications/"
+      fi
+      hdiutil detach "$mnt_agy" -quiet >/dev/null 2>&1 || true
+    else
+      echo -e "  ${YELLOW}! 挂载 Antigravity 安装包失败，可手动打开: $tmp_agy${NC}"
+    fi
+    rm -rf "$mnt_agy" "$tmp_agy" >/dev/null 2>&1 || true
+  else
+    echo -e "  ${YELLOW}! Antigravity 下载超时，请确认代理稳定后访问: https://antigravity.google/download${NC}"
+  fi
+}
+
+if [[ "$CLIENT_CHOICE" != "0" ]]; then
+  [[ "$CLIENT_CHOICE" == *1* ]] && install_cli "@openai/codex" "codex" "OpenAI Codex CLI"
+  [[ "$CLIENT_CHOICE" == *2* ]] && install_cli "@anthropic-ai/claude-code" "claude" "Claude Code CLI"
+  [[ "$CLIENT_CHOICE" == *3* ]] && install_agy
 fi
 
 # 5. Connectivity test

@@ -47,42 +47,9 @@ if ($nodeCmd) {
     }
 }
 
-# 3. Install Codex & Claude Code via npmmirror
+# 3. Detect / Install Clash Verge Rev & check proxy port
 Write-Host ""
-Write-Host "[3/5] 通过国内镜像 (npmmirror) 检查/安装 AI CLI 工具..." -ForegroundColor Blue
-$npmReg = "https://registry.npmmirror.com"
-if (Test-Path "$env:APPDATA\npm") {
-    $env:PATH = "$env:APPDATA\npm;$env:PATH"
-}
-
-function Install-AiCli {
-    param([string]$Pkg, [string]$Bin, [string]$Label)
-    $exists = Get-Command $Bin -ErrorAction SilentlyContinue
-    if ($exists) {
-        Write-Host "  ✓ $Label 已安装 ($($exists.Source))" -ForegroundColor Green
-        return
-    }
-    $npmCmd = Get-Command npm -ErrorAction SilentlyContinue
-    if ($npmCmd) {
-        Write-Host "  正在安装 $Label ($Pkg)..."
-        & npm install -g $Pkg --registry=$npmReg 2>$null | Out-Null
-        $existsAfter = Get-Command $Bin -ErrorAction SilentlyContinue
-        if ($existsAfter) {
-            Write-Host "  ✓ $Label 安装成功" -ForegroundColor Green
-        } else {
-            Write-Host "  ! $Label 安装未完成，可手动执行: npm install -g $Pkg --registry=$npmReg" -ForegroundColor Yellow
-        }
-    } else {
-        Write-Host "  ! 跳过 $Label（需先安装 Node.js）" -ForegroundColor Yellow
-    }
-}
-
-Install-AiCli -Pkg "@openai/codex" -Bin "codex" -Label "OpenAI Codex CLI"
-Install-AiCli -Pkg "@anthropic-ai/claude-code" -Bin "claude" -Label "Claude Code CLI"
-
-# 4. Detect / Install Clash Verge Rev & check proxy port
-Write-Host ""
-Write-Host "[4/5] 检测代理客户端与本地代理端口..." -ForegroundColor Blue
+Write-Host "[3/5] 检测代理客户端与本地代理端口..." -ForegroundColor Blue
 $clashPaths = @(
     "$env:LOCALAPPDATA\Programs\Clash Verge\clash-verge.exe",
     "$env:ProgramFiles\Clash Verge\clash-verge.exe",
@@ -155,7 +122,104 @@ if ($detectedProxy) {
     $env:HTTP_PROXY = $detectedProxy
     $env:HTTPS_PROXY = $detectedProxy
 } else {
-    Write-Host "  ! 暂未检测到运行中的本地代理端口（请开启「系统代理」或「TUN 模式」）" -ForegroundColor Yellow
+    Write-Host "  ! 暂未检测到运行中的本地代理端口（如已开启 TUN 模式可忽略）" -ForegroundColor Yellow
+}
+
+# 4. Select & Install AI Clients (Codex / Claude / Antigravity)
+Write-Host ""
+Write-Host "[4/5] 选择并安装 AI 客户端..." -ForegroundColor Blue
+Write-Host "  [1] OpenAI Codex CLI"
+Write-Host "  [2] Claude Code CLI"
+Write-Host "  [3] Google Antigravity (AGY) 桌面端"
+Write-Host "  [0] 暂不安装，直接进行连通性检测"
+
+$clientChoice = ""
+try {
+    if ([Environment]::UserInteractive -and -not [Console]::IsInputRedirected) {
+        $clientChoice = Read-Host "  请输入编号（可多选如 1 2 3，直接回车默认全部安装）"
+    }
+} catch {}
+if ([string]::IsNullOrWhiteSpace($clientChoice)) {
+    $clientChoice = "1 2 3"
+}
+
+$npmReg = "https://registry.npmmirror.com"
+if (Test-Path "$env:APPDATA\npm") {
+    $env:PATH = "$env:APPDATA\npm;$env:PATH"
+}
+
+function Install-AiCli {
+    param([string]$Pkg, [string]$Bin, [string]$Label)
+    $exists = Get-Command $Bin -ErrorAction SilentlyContinue
+    if ($exists) {
+        Write-Host "  ✓ $Label 已安装 ($($exists.Source))" -ForegroundColor Green
+        return
+    }
+    $npmCmd = Get-Command npm -ErrorAction SilentlyContinue
+    if ($npmCmd) {
+        Write-Host "  正在通过国内镜像安装 $Label ($Pkg)..."
+        & npm install -g $Pkg --registry=$npmReg 2>$null | Out-Null
+        $existsAfter = Get-Command $Bin -ErrorAction SilentlyContinue
+        if ($existsAfter) {
+            Write-Host "  ✓ $Label 安装成功" -ForegroundColor Green
+        } else {
+            Write-Host "  ! $Label 安装未完成，可手动执行: npm install -g $Pkg --registry=$npmReg" -ForegroundColor Yellow
+        }
+    } else {
+        Write-Host "  ! 跳过 $Label（需先安装 Node.js）" -ForegroundColor Yellow
+    }
+}
+
+function Install-Antigravity {
+    $agyPaths = @(
+        "$env:LOCALAPPDATA\Programs\Antigravity\Antigravity.exe",
+        "$env:ProgramFiles\Antigravity\Antigravity.exe"
+    )
+    $agyInstalled = $agyPaths | Where-Object { Test-Path $_ } | Select-Object -First 1
+    if ($agyInstalled -or (Get-Command agy -ErrorAction SilentlyContinue)) {
+        Write-Host "  ✓ Antigravity (AGY) 已安装" -ForegroundColor Green
+        return
+    }
+
+    Write-Host "  正在检查 Antigravity (AGY) 下载通道..."
+    $dlPage = & curl.exe -fsSL --max-time 8 "https://antigravity.google/download" 2>$null
+    if (-not $dlPage) {
+        Write-Host "  ! Antigravity 安装包需在代理/TUN 模式下下载：" -ForegroundColor Yellow
+        Write-Host "    请先在 Clash Verge 中导入 GoNet 订阅并开启「TUN 模式」，然后重新运行本脚本选择 [3] 即可自动安装。"
+        Write-Host "    官网下载地址: https://antigravity.google/download"
+        return
+    }
+
+    $agyUrl = $null
+    if ($env:PROCESSOR_ARCHITECTURE -eq "ARM64") {
+        if ($dlPage -match 'https://storage\.googleapis\.com/[^"''\s]+windows-arm/Antigravity-arm64\.exe') { $agyUrl = $Matches[0] }
+        if (-not $agyUrl) { $agyUrl = "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.41.1-6030960702128128/windows-arm/Antigravity-arm64.exe" }
+    } else {
+        if ($dlPage -match 'https://storage\.googleapis\.com/[^"''\s]+windows-x64/Antigravity-x64\.exe') { $agyUrl = $Matches[0] }
+        if (-not $agyUrl) { $agyUrl = "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.41.1-6030960702128128/windows-x64/Antigravity-x64.exe" }
+    }
+
+    $tmpAgy = "$env:TEMP\Antigravity-GoNet-$PID.exe"
+    Write-Host "  正在下载 Antigravity (AGY) 桌面端..."
+    & curl.exe -fL --progress-bar --max-time 240 $agyUrl -o $tmpAgy
+    if ($LASTEXITCODE -eq 0 -and (Test-Path $tmpAgy)) {
+        Write-Host "  正在启动 Antigravity 安装程序..."
+        Start-Process -FilePath $tmpAgy -ArgumentList "/SILENT" -Wait -ErrorAction SilentlyContinue
+        $agyInstalled = $agyPaths | Where-Object { Test-Path $_ } | Select-Object -First 1
+        if ($agyInstalled) {
+            Write-Host "  ✓ Antigravity (AGY) 安装成功 ($agyInstalled)" -ForegroundColor Green
+        } else {
+            Write-Host "  ! 安装包已下载至 $tmpAgy，如未自动完成请双击安装" -ForegroundColor Yellow
+        }
+    } else {
+        Write-Host "  ! Antigravity 下载超时，请确认代理稳定后访问: https://antigravity.google/download" -ForegroundColor Yellow
+    }
+}
+
+if ($clientChoice -ne "0") {
+    if ($clientChoice -match "1") { Install-AiCli -Pkg "@openai/codex" -Bin "codex" -Label "OpenAI Codex CLI" }
+    if ($clientChoice -match "2") { Install-AiCli -Pkg "@anthropic-ai/claude-code" -Bin "claude" -Label "Claude Code CLI" }
+    if ($clientChoice -match "3") { Install-Antigravity }
 }
 
 # 5. Connectivity check
