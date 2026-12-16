@@ -73,16 +73,27 @@ else
   echo -e "  ${YELLOW}! 未检测到 Antigravity.app（如需使用 AGY，可联系技术协助安装）${NC}"
 fi
 
-# 4. Detect local proxy port & configure zsh helper
+# 4. Detect local proxy port (macOS scutil first, then common ports)
 echo ""
 echo -e "${BLUE}[4/5] 检测本地代理端口并配置终端辅助命令...${NC}"
 DETECTED_PORT=""
-for p in 7897 7890 10808 10809 6152 7891; do
-  if nc -z 127.0.0.1 "$p" >/dev/null 2>&1; then
-    DETECTED_PORT="$p"
-    break
+if command -v scutil >/dev/null 2>&1; then
+  SC_PROXY="$(scutil --proxy 2>/dev/null || true)"
+  if echo "$SC_PROXY" | grep -q "HTTPEnable : 1"; then
+    DETECTED_PORT="$(echo "$SC_PROXY" | awk '/HTTPPort :/{print $3; exit}')"
+  elif echo "$SC_PROXY" | grep -q "HTTPSEnable : 1"; then
+    DETECTED_PORT="$(echo "$SC_PROXY" | awk '/HTTPSPort :/{print $3; exit}')"
   fi
-done
+fi
+
+if [[ -z "$DETECTED_PORT" ]]; then
+  for p in 7897 7890 7891 1087 1086 10808 10809 6152 8889; do
+    if nc -z 127.0.0.1 "$p" >/dev/null 2>&1; then
+      DETECTED_PORT="$p"
+      break
+    fi
+  done
+fi
 
 ZSHRC="$HOME/.zshrc"
 touch "$ZSHRC"
@@ -123,16 +134,19 @@ fi
 # 5. Connectivity test
 echo ""
 echo -e "${BLUE}[5/5] 正在测试三大 AI 平台接口连通性...${NC}"
+FAIL_COUNT=0
 
 check_endpoint() {
   local name="$1"
   local url="$2"
   local code
-  code="$(curl -sI --max-time 6 -o /dev/null -w "%{http_code}" "$url" 2>/dev/null || echo "000")"
-  if [[ "$code" != "000" ]]; then
+  code="$(curl -sI --max-time 6 -o /dev/null -w "%{http_code}" "$url" 2>/dev/null)"
+  code="${code//[^0-9]/}"
+  if [[ -n "$code" && "$code" != "000" ]]; then
     echo -e "  ${GREEN}[PASS]${NC} $name ($url) -> HTTP $code"
   else
-    echo -e "  ${RED}[FAIL]${NC} $name ($url) -> 无法连通（请确认已导入订阅并开启代理 / TUN 模式）"
+    FAIL_COUNT=$((FAIL_COUNT + 1))
+    echo -e "  ${RED}[FAIL]${NC} $name ($url) -> 无法连通（请确认已导入 GoNet 订阅并开启代理 / TUN 模式）"
   fi
 }
 
@@ -142,8 +156,13 @@ check_endpoint "Google AI (AGY)" "https://generativelanguage.googleapis.com"
 
 echo ""
 echo -e "${BLUE}==================================================${NC}"
-echo "  自检完成！若三项均为 [PASS]，可直接运行:"
-echo "    source ~/.zshrc && proxy_on"
-echo "    codex   或   claude"
+if [[ "$FAIL_COUNT" -eq 0 ]]; then
+  echo -e "  ${GREEN}✓ 全部 3 项连通性测试通过！${NC}可直接运行:"
+  echo "    source ~/.zshrc && proxy_on"
+  echo "    codex   或   claude"
+else
+  echo -e "  ${YELLOW}! 有 ${FAIL_COUNT} 项未连通。${NC}请先启动代理客户端并导入 GoNet 订阅"
+  echo "  （或开启 TUN 增强模式）后，重新运行本脚本复测。"
+fi
 echo -e "${BLUE}==================================================${NC}"
 echo ""
