@@ -114,9 +114,37 @@ elif [[ -n "$INSTALLED_APP" ]]; then
   echo -e "  ${YELLOW}! 已安装代理客户端 ($INSTALLED_APP)，但尚未开启代理端口${NC}"
   echo "    请打开 $INSTALLED_APP，导入 GoNet 订阅并开启「系统代理」或「TUN 模式」。"
 else
-  echo -e "  ${YELLOW}! 当前尚未安装代理客户端（绝大多数新机默认如此）${NC}"
-  echo "    本地 AI 工具已就绪！下一步请安装代理客户端并导入 GoNet 订阅："
-  echo "    控制台地址: https://go.1001058.xyz:8443"
+  echo -e "  ${YELLOW}! 当前尚未安装代理客户端，正在从国内直连节点下载 Clash Verge Rev...${NC}"
+  if [[ "$ARCH_NAME" == "arm64" ]]; then
+    DMG_NAME="Clash.Verge_aarch64.dmg"
+  else
+    DMG_NAME="Clash.Verge_x64.dmg"
+  fi
+  DMG_URL="https://gonet.1001058.xyz/downloads/${DMG_NAME}"
+  TMP_DMG="/tmp/ClashVerge-GoNet.dmg"
+  MNT_DIR="/tmp/clash-verge-mnt"
+
+  if curl -fL --progress-bar --max-time 180 "$DMG_URL" -o "$TMP_DMG"; then
+    mkdir -p "$MNT_DIR"
+    if hdiutil attach "$TMP_DMG" -mountpoint "$MNT_DIR" -nobrowse -quiet; then
+      if [[ -d "$MNT_DIR/Clash Verge.app" ]]; then
+        rm -rf "/Applications/Clash Verge.app"
+        cp -R "$MNT_DIR/Clash Verge.app" "/Applications/"
+        xattr -dr com.apple.quarantine "/Applications/Clash Verge.app" >/dev/null 2>&1 || true
+        INSTALLED_APP="Clash Verge.app"
+        echo -e "  ${GREEN}✓${NC} 已自动安装 Clash Verge.app 到 /Applications/"
+        open -a "Clash Verge" >/dev/null 2>&1 || true
+        echo -e "  ${GREEN}✓${NC} 已启动 Clash Verge！请登录控制台导入订阅并开启「系统代理」或「TUN 模式」："
+        echo "    https://go.1001058.xyz:8443"
+      fi
+      hdiutil detach "$MNT_DIR" -quiet >/dev/null 2>&1 || true
+    else
+      echo -e "  ${YELLOW}! 挂载安装包失败，可手动打开: $TMP_DMG${NC}"
+    fi
+    rm -rf "$MNT_DIR" "$TMP_DMG" >/dev/null 2>&1 || true
+  else
+    echo -e "  ${YELLOW}! 下载安装包超时，可访问网页手动下载: https://gonet.1001058.xyz/#clients${NC}"
+  fi
 fi
 
 PROXY_PORT_SAVE="${DETECTED_PORT:-7897}"
