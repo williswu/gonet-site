@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>GoNet · Codex / Claude / Antigravity 端到端网络与环境交付</title>
-<meta name="description" content="GoNet 提供从代理客户端下载、港韩 VLESS 专线充值开通，到协助安装配置 Codex、Claude 与 Antigravity (AGY) 的端到端一站式 AI 工作站网络交付服务。">
+<title>GoNet · Codex / Claude / Antigravity 一站式交付（不开通不收费）</title>
+<meta name="description" content="GoNet 为国内开发者提供代理客户端国内镜像下载、港韩 VLESS 专线开通、以及远程协助安装 Codex、Claude 与 Antigravity (AGY) 的一站式打包服务，调通后再收费，不开通不收费。">
 <style>
 :root{
   --bg:#fbfbfd;--card:#ffffff;--ink:#1d1d1f;--muted:#6e6e73;
@@ -104,12 +104,20 @@ section{padding:44px 0}
   background:linear-gradient(180deg,#ffffff 0%,#f5f9ff 100%);
 }
 .plan-name{font-size:20px;font-weight:700;margin-bottom:6px}
-.plan-desc{font-size:14px;color:var(--muted);margin-bottom:18px}
-.plan-price{font-size:34px;font-weight:800;letter-spacing:-.02em;margin-bottom:18px}
+.plan-desc{font-size:14px;color:var(--muted);margin-bottom:16px}
+.plan-price{font-size:34px;font-weight:800;letter-spacing:-.02em;margin-bottom:6px}
 .plan-price span{font-size:14px;font-weight:500;color:var(--muted)}
+.plan-subnote{font-size:13px;color:var(--ok);font-weight:600;margin-bottom:16px}
 .plan-list{list-style:none;display:grid;gap:10px;font-size:14px;margin-bottom:24px;color:#3a3a3c}
 .plan-list li{padding-left:18px;position:relative}
 .plan-list li::before{content:"✓";position:absolute;left:0;color:var(--accent);font-weight:700}
+
+.guarantee-box{
+  margin-top:20px;background:var(--card);border:1px solid var(--line);border-radius:16px;
+  padding:20px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;
+}
+.guarantee-box strong{font-size:16px;display:block;margin-bottom:2px}
+.guarantee-box span{font-size:14px;color:var(--muted)}
 
 .table-wrap{
   background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
@@ -157,12 +165,12 @@ footer .foot-links a:hover{color:var(--ink)}
     </a>
     <nav class="links" aria-label="主导航">
       <a href="#workflow">端到端交付</a>
-      <a href="#ai-tools">AI 环境支持</a>
+      <a href="#plans">打包收费</a>
+      <a href="#clients">国内镜像下载</a>
       <a href="#nodes">在线节点</a>
-      <a href="#plans">订阅套餐</a>
-      <a href="#clients">客户端下载</a>
+      <a href="#faq">常见说明</a>
     </nav>
-    <a class="btn btn-primary" style="padding:8px 18px;font-size:14px" href="https://go.1001058.xyz:8443" target="_blank" rel="noopener">登录控制台</a>
+    <a class="btn btn-primary" style="padding:8px 18px;font-size:14px" href="#plans">预约开通（不开通不收费）</a>
   </div>
 </header>
 
@@ -170,44 +178,44 @@ footer .foot-links a:hover{color:var(--ink)}
   <section class="hero">
     <h1>让 Codex、Claude 与 Antigravity 开箱即用</h1>
     <p>
-      网络通道只是第一步。我们提供从代理客户端下载、高速专线充值开通，到远程协助安装并调通 Codex、Claude 与 Antigravity (AGY) 的端到端交付服务。
+      针对国内网络环境提供全套国内镜像安装包与高速专线，专人远程协助装好代理、Codex、Claude 与 Antigravity (AGY)。一站式打包收费，调通验收后付款，不开通不收费。
     </p>
     <div class="hero-cta">
-      <a class="btn btn-primary" href="#workflow">查看端到端交付流程</a>
-      <a class="btn btn-secondary" href="https://go.1001058.xyz:8443" target="_blank" rel="noopener">前往控制台充值开通</a>
+      <a class="btn btn-primary" href="#plans">查看一站式打包方案</a>
+      <a class="btn btn-secondary" href="#workflow">了解四步交付流程</a>
     </div>
   </section>
 
   <section id="workflow">
     <div class="sec-head">
       <h2>四步端到端交付服务</h2>
-      <p>从零到稳定运行 AI 编程工作站，全程专人协助，免去繁琐排错</p>
+      <p>国内用户无需提前自备翻墙环境，从零安装到跑通 AI 编程工作站，全程专人协助</p>
     </div>
 
     <div class="step-grid">
       <div class="step-card">
         <div>
           <span class="step-num">1</span>
-          <h3>下载代理客户端</h3>
-          <p>根据你的系统（macOS / Windows / iOS / Linux），获取对应原生代理客户端，确保本地网络基础就绪。</p>
+          <h3>国内镜像下载客户端</h3>
+          <p>针对国内直连环境提供离线安装包与国内镜像源，无需先访问 GitHub，即可直接获取代理软件与依赖组件。</p>
         </div>
-        <a class="step-link" href="#clients">查看客户端列表 →</a>
+        <a class="step-link" href="#clients">查看国内加速方式 →</a>
       </div>
 
       <div class="step-card">
         <div>
           <span class="step-num">2</span>
-          <h3>充值开通专线订阅</h3>
-          <p>在控制台选择月付、季付或年付套餐，一键导入香港直连、CF 优选与韩国首尔 4 条 1× 倍率 VLESS 节点。</p>
+          <h3>开通港韩专线订阅</h3>
+          <p>下发香港阿里云直连、CF 优选与韩国首尔 4 条 1× 倍率 VLESS 节点，客户端一键导入并开启 TUN 终端接管。</p>
         </div>
-        <a class="step-link" href="https://go.1001058.xyz:8443" target="_blank" rel="noopener">前往控制台开通 →</a>
+        <a class="step-link" href="#nodes">查看在线节点 →</a>
       </div>
 
       <div class="step-card">
         <div>
           <span class="step-num">3</span>
           <h3>协助安装 AI 开发工具</h3>
-          <p>提供远程或工作站装机现场协助，完成 Codex、Claude / Claude Code 与 Antigravity (AGY) 的安装及终端代理配置。</p>
+          <p>通过国内 npm 镜像与专属安装脚本，远程或现场完成 Codex、Claude Code 与 Antigravity (AGY) 部署与登录鉴权。</p>
         </div>
         <a class="step-link" href="#ai-tools">查看支持工具栈 →</a>
       </div>
@@ -215,45 +223,156 @@ footer .foot-links a:hover{color:var(--ink)}
       <div class="step-card">
         <div>
           <span class="step-num">4</span>
-          <h3>联调验收与持续护航</h3>
-          <p>实测代码生成、长上下文对话与 Agent 执行链路完全跑通，后续节点更新与客户端升级持续支持。</p>
+          <h3>跑通验收后再收费</h3>
+          <p>现场或远程实测模型对话、代码补全与 Agent 任务执行全部通过后再结算费用，未开通、未跑通绝不收费。</p>
         </div>
-        <a class="step-link" href="#faq">查看协助方式 →</a>
+        <a class="step-link" href="#plans">查看打包方案 →</a>
       </div>
+    </div>
+  </section>
+
+  <section id="plans">
+    <div class="sec-head">
+      <h2>一站式打包收费方案</h2>
+      <p>端到端服务一口价打包，含首月高速专线 + 国内安装包 + 人工远程调通；次月起仅按 ¥20/月 自助续费</p>
+    </div>
+
+    <div class="plan-grid">
+      <div class="plan-card">
+        <div>
+          <div class="plan-name">单工具极速开通包</div>
+          <div class="plan-desc">适合需要快速跑通某一款 AI 编程工具的个人开发者</div>
+          <div class="plan-price">¥99 <span>/ 首月打包</span></div>
+          <div class="plan-subnote">调通验收后收费 · 不开通不收费</div>
+          <ul class="plan-list">
+            <li>含首月 100 GB 港韩专线（次月起 ¥20/月）</li>
+            <li>国内直连获取代理客户端与配置</li>
+            <li>远程协助安装 Codex / Claude / AGY 任选 1 款</li>
+            <li>终端代理与登录鉴权全链路调通</li>
+          </ul>
+        </div>
+        <a class="btn btn-secondary" href="https://go.1001058.xyz:8443" target="_blank" rel="noopener">前往控制台 / 预约开通</a>
+      </div>
+
+      <div class="plan-card highlight">
+        <div>
+          <div class="plan-name">全栈 AI 工作站全包</div>
+          <div class="plan-desc">新装工作站与主力开发机首选，三款主流工具一次配齐</div>
+          <div class="plan-price">¥199 <span>/ 首月打包</span></div>
+          <div class="plan-subnote">调通验收后收费 · 不开通不收费</div>
+          <ul class="plan-list">
+            <li>含首月 100 GB 港韩专线（次月起 ¥20/月）</li>
+            <li>国内镜像加速安装 + TUN 全局/分流调优</li>
+            <li>协助装通 Codex + Claude Code + Antigravity 全套</li>
+            <li>7 天内环境异常免费远程重调护航</li>
+          </ul>
+        </div>
+        <a class="btn btn-primary" href="https://go.1001058.xyz:8443" target="_blank" rel="noopener">立即预约全栈交付</a>
+      </div>
+
+      <div class="plan-card">
+        <div>
+          <div class="plan-name">纯专线自助订阅</div>
+          <div class="plan-desc">适合已完成本地环境配置的老用户日常续费与自助使用</div>
+          <div class="plan-price">¥20 <span>/ 月</span></div>
+          <div class="plan-subnote">季付 ¥55 · 年付 ¥200（1× 流量倍率）</div>
+          <ul class="plan-list">
+            <li>每月 100 GB 高速流量（月度重置）</li>
+            <li>解锁香港 + 韩国全部 4 条 VLESS 节点</li>
+            <li>控制台自助获取与刷新订阅链接</li>
+            <li>不包含人工远程安装 AI 工具服务</li>
+          </ul>
+        </div>
+        <a class="btn btn-secondary" href="https://go.1001058.xyz:8443" target="_blank" rel="noopener">前往控制台自助续费</a>
+      </div>
+    </div>
+
+    <div class="guarantee-box">
+      <div>
+        <strong>「不开通不收费」交付承诺</strong>
+        <span>端到端打包服务先远程或现场协助安装，直到你的工作站真实跑通 Codex / Claude / Antigravity 对话或代码任务后再结算；团队多台工作站批量装机支持定制优惠报价。</span>
+      </div>
+      <a class="btn btn-secondary" href="https://go.1001058.xyz:8443" target="_blank" rel="noopener">进入控制台</a>
     </div>
   </section>
 
   <section id="ai-tools">
     <div class="sec-head">
       <h2>覆盖主流 AI 编程与智能体工作流</h2>
-      <p>不仅保证网页端可用，更重点解决 CLI 终端代理、IDE 插件分流与长连接稳定性</p>
+      <p>重点解决国内环境下安装报错、浏览器通但终端 CLI 不通、以及长连接断流问题</p>
     </div>
 
     <div class="tool-grid">
       <div class="tool-card">
         <h3>OpenAI Codex / ChatGPT</h3>
-        <p>协助完成 Node / CLI 环境部署、终端 `HTTP_PROXY` 规则配置与账号登录授权，保障代码生成与重构流畅运行。</p>
-        <div class="tool-meta">包含：CLI 安装 + 终端代理调优</div>
+        <p>使用国内镜像完成 Node 与 Codex CLI 安装，配置终端代理变量与账号授权，确保命令行代码生成与重构稳定运行。</p>
+        <div class="tool-meta">国内镜像安装 + 终端代理调优</div>
       </div>
 
       <div class="tool-card">
         <h3>Anthropic Claude / Claude Code</h3>
-        <p>针对长上下文交互与高并发文件读写优化港韩低抖动路由，协助配置 Claude Code 命令行与桌面端环境。</p>
-        <div class="tool-meta">包含：Claude Code 部署 + 节点优选</div>
+        <p>针对长上下文交互与多文件编辑优化港韩低抖动节点，协助完成 Claude Code CLI 与 IDE 插件环境部署。</p>
+        <div class="tool-meta">Claude Code 部署 + 节点优选</div>
       </div>
 
       <div class="tool-card">
         <h3>Google Antigravity (AGY)</h3>
-        <p>协助完成工作站端 Antigravity 客户端安装、TUN / 增强模式分流配置与模型调用验证，确保 Agent 稳定执行任务。</p>
-        <div class="tool-meta">包含：AGY 安装 + 全链路连通测试</div>
+        <p>提供国内直连安装协助与 TUN 增强模式分流规则配置，实测 Agent 执行与模型调用全链路可用。</p>
+        <div class="tool-meta">AGY 安装 + 全链路连通测试</div>
       </div>
+    </div>
+  </section>
+
+  <section id="clients">
+    <div class="sec-head">
+      <h2>国内网络环境下载与镜像加速</h2>
+      <p>避免国内直连 GitHub 超时无法下载：代理客户端随单提供国内高速直连安装包，CLI 工具全程走国内镜像源安装</p>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>组件 / 客户端</th>
+            <th>适用平台</th>
+            <th>国内获取与加速方式</th>
+            <th>交付状态</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Clash Verge Rev / Mihomo</strong></td>
+            <td>macOS / Windows / Linux</td>
+            <td>随单直发国内高速离线安装包（免翻墙直接下载），预置 TUN 终端分流规则</td>
+            <td><span class="pill-ok">国内直连可用</span></td>
+          </tr>
+          <tr>
+            <td><strong>v2rayN / Hiddify</strong></td>
+            <td>Windows / macOS / 全平台</td>
+            <td>提供国内加速网盘与校验码，避免 GitHub Releases 国内连接超时</td>
+            <td><span class="pill-ok">国内直连可用</span></td>
+          </tr>
+          <tr>
+            <td><strong>Codex / Claude Code CLI</strong></td>
+            <td>终端命令行环境</td>
+            <td>安装阶段走国内 <code>registry.npmmirror.com</code> 镜像源极速拉取依赖</td>
+            <td><span class="pill-ok">国内镜像加速</span></td>
+          </tr>
+          <tr>
+            <td><strong>Shadowrocket</strong></td>
+            <td>iOS / iPadOS</td>
+            <td>App Store 外区下载（可提供安装与订阅导入协助）</td>
+            <td><span class="pill-ok">全流程指导</span></td>
+          </tr>
+        </tbody>
+      </table>
     </div>
   </section>
 
   <section id="nodes">
     <div class="sec-head">
       <h2>当前在线专线节点</h2>
-      <p>开通任意套餐即可解锁以下全部 4 条 VLESS 线路，全线 1× 计费倍率，支持客户端自动测速优选</p>
+      <p>全线 1× 计费倍率，无隐藏高倍率扣费，支持客户端自动测速优选</p>
     </div>
 
     <div class="table-wrap">
@@ -271,7 +390,7 @@ footer .foot-links a:hover{color:var(--ink)}
           <tr>
             <td><strong>香港-01 (阿里云)</strong></td>
             <td>VLESS</td>
-            <td>香港直连低延迟，日常 Codex / Claude 对话与代码检索首选</td>
+            <td>香港直连低延迟，Codex / Claude 日常高频对话首选</td>
             <td>1×</td>
             <td><span class="pill-ok">在线</span></td>
           </tr>
@@ -285,7 +404,7 @@ footer .foot-links a:hover{color:var(--ink)}
           <tr>
             <td><strong>韩国优选-01</strong></td>
             <td>VLESS</td>
-            <td>首尔大带宽主力线路，适合高频 AI 调用与 4K 流媒体</td>
+            <td>首尔大带宽主力线路，适合大吞吐 Agent 调用与 4K 流媒体</td>
             <td>1×</td>
             <td><span class="pill-ok">在线</span></td>
           </tr>
@@ -301,120 +420,20 @@ footer .foot-links a:hover{color:var(--ink)}
     </div>
   </section>
 
-  <section id="plans">
-    <div class="sec-head">
-      <h2>订阅方案（含 AI 环境协助）</h2>
-      <p>每月 100 GB 通用高速流量，全套餐均支持预约协助安装 Codex、Claude 与 Antigravity</p>
-    </div>
-
-    <div class="plan-grid">
-      <div class="plan-card highlight">
-        <div>
-          <div class="plan-name">基础月付套餐</div>
-          <div class="plan-desc">灵活按月订阅，适合先体验或阶段性使用</div>
-          <div class="plan-price">¥20 <span>/ 月</span></div>
-          <ul class="plan-list">
-            <li>每月 100 GB 高速流量（1× 倍率）</li>
-            <li>解锁香港 + 韩国全部 4 条在线节点</li>
-            <li>含代理客户端下载与导入指导</li>
-            <li>支持协助安装 Codex / Claude / AGY</li>
-          </ul>
-        </div>
-        <a class="btn btn-primary" href="https://go.1001058.xyz:8443" target="_blank" rel="noopener">前往控制台开通</a>
-      </div>
-
-      <div class="plan-card">
-        <div>
-          <div class="plan-name">基础季付套餐</div>
-          <div class="plan-desc">三个月周期稳定使用，折合 ¥18.3 / 月</div>
-          <div class="plan-price">¥55 <span>/ 季</span></div>
-          <ul class="plan-list">
-            <li>每月 100 GB 高速流量（月度重置）</li>
-            <li>解锁香港 + 韩国全部 4 条在线节点</li>
-            <li>含代理客户端下载与导入指导</li>
-            <li>支持协助安装 Codex / Claude / AGY</li>
-          </ul>
-        </div>
-        <a class="btn btn-secondary" href="https://go.1001058.xyz:8443" target="_blank" rel="noopener">前往控制台开通</a>
-      </div>
-
-      <div class="plan-card">
-        <div>
-          <div class="plan-name">基础年付套餐</div>
-          <div class="plan-desc">长期主力工作站之选，折合 ¥16.7 / 月</div>
-          <div class="plan-price">¥200 <span>/ 年</span></div>
-          <ul class="plan-list">
-            <li>每月 100 GB 高速流量（月度重置）</li>
-            <li>解锁香港 + 韩国全部 4 条在线节点</li>
-            <li>新增扩展节点自动同步至订阅</li>
-            <li>全年 AI 工具网络与环境协助支持</li>
-          </ul>
-        </div>
-        <a class="btn btn-secondary" href="https://go.1001058.xyz:8443" target="_blank" rel="noopener">前往控制台开通</a>
-      </div>
-    </div>
-  </section>
-
-  <section id="clients">
-    <div class="sec-head">
-      <h2>代理客户端下载与支持</h2>
-      <p>主流全平台客户端原生兼容 VLESS 协议，登录控制台后可直接一键导入订阅</p>
-    </div>
-
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>客户端</th>
-            <th>适用平台</th>
-            <th>适用说明</th>
-            <th>官方获取</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td><strong>Clash Verge Rev / Mihomo</strong></td>
-            <td>macOS / Windows / Linux</td>
-            <td>工作站主力推荐，支持 TUN 模式接管终端 CLI 流量</td>
-            <td><a href="https://github.com/clash-verge-rev/clash-verge-rev/releases" target="_blank" rel="noopener">GitHub Releases →</a></td>
-          </tr>
-          <tr>
-            <td><strong>v2rayN</strong></td>
-            <td>Windows / macOS</td>
-            <td>轻量经典客户端，适合配合系统代理与命令行使用</td>
-            <td><a href="https://github.com/2dust/v2rayN/releases" target="_blank" rel="noopener">GitHub Releases →</a></td>
-          </tr>
-          <tr>
-            <td><strong>Hiddify</strong></td>
-            <td>全平台开源客户端</td>
-            <td>界面简洁，一键开启全局或分流，适合快速上手</td>
-            <td><a href="https://github.com/hiddify/hiddify-app/releases" target="_blank" rel="noopener">GitHub Releases →</a></td>
-          </tr>
-          <tr>
-            <td><strong>Shadowrocket</strong></td>
-            <td>iOS / iPadOS</td>
-            <td>移动端主力，App Store 外区账号直接下载</td>
-            <td><span class="pill-ok">App Store</span></td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-  </section>
-
   <section id="faq">
     <div class="sec-head">
       <h2>常见说明</h2>
-      <p>端到端开通与环境协助指南</p>
+      <p>国内安装、收费规则与售后保障</p>
     </div>
 
     <div class="faq-grid">
       <div class="faq-item">
-        <h3>开通套餐后如何获得 Codex / Claude / AGY 安装协助？</h3>
-        <p>在控制台完成充值开通后，联系对接技术人员即可预约远程协助（或工作站装机现场配置），帮你把代理规则、终端环境变量与 AI 工具一次性调通。</p>
+        <h3>「不开通不收费」具体怎么执行？</h3>
+        <p>选择 ¥99 或 ¥199 一站式打包服务时，我们先通过国内直连方式帮你装好代理软件、导入节点并完成 Codex / Claude / AGY 的安装与实测。确认能正常提问和生成代码后，再支付费用；如果因你的本机或账号原因未能跑通，不收取任何费用。</p>
       </div>
       <div class="faq-item">
-        <h3>为什么很多用户开了代理，终端里的 Codex / Claude 还是连不上？</h3>
-        <p>普通浏览器代理不会自动接管命令行终端。我们会为你开启客户端 TUN 增强模式或配置好终端代理变量，确保浏览器、IDE 与 CLI 工具全部稳定直通。</p>
+        <h3>首月打包结束后，第二个月怎么收费？</h3>
+        <p>首月 ¥99 / ¥199 是一次性装机与环境配置打包价（已包含首月 100 GB 专线流量）。从第二个月开始，你的本地环境已经固定跑通，只需在控制台按 ¥20/月（或季付 ¥55 / 年付 ¥200）续费专线流量即可。</p>
       </div>
     </div>
   </section>
@@ -423,10 +442,10 @@ footer .foot-links a:hover{color:var(--ink)}
 <footer>
   <div class="foot-links">
     <a href="#workflow">端到端交付</a>
-    <a href="#ai-tools">AI 环境支持</a>
+    <a href="#plans">打包收费</a>
+    <a href="#clients">国内镜像下载</a>
     <a href="#nodes">在线节点</a>
-    <a href="#plans">订阅套餐</a>
-    <a href="#clients">客户端下载</a>
+    <a href="#faq">常见说明</a>
   </div>
   <p>© 2026 GoNet · gonet.1001058.xyz</p>
 </footer>
