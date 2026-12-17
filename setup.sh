@@ -1,6 +1,14 @@
 #!/usr/bin/env bash
 set -u
 
+SUB_URL=""
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --sub) SUB_URL="${2:-}"; shift 2 ;;
+    *) shift ;;
+  esac
+done
+
 GREEN='\033[0;32m'
 YELLOW='\033[1;33m'
 RED='\033[0;31m'
@@ -124,6 +132,18 @@ else
   else
     echo -e "  ${YELLOW}! 下载安装包超时，可访问网页手动下载: https://gonet.1001058.xyz/#clients${NC}"
   fi
+fi
+
+# Auto-import GoNet subscription URL into Clash Verge if provided
+if [[ -z "$SUB_URL" && -z "$DETECTED_PORT" && -r /dev/tty ]]; then
+  echo ""
+  read -r -p "  如有 GoNet 订阅链接可粘贴在此一键导入（直接回车跳过）: " SUB_URL </dev/tty || true
+fi
+if [[ -n "$SUB_URL" ]]; then
+  ENCODED_SUB="$(python3 -c "import sys,urllib.parse; print(urllib.parse.quote(sys.argv[1], safe=''))" "$SUB_URL" 2>/dev/null || echo "$SUB_URL")"
+  open "clash://install-config?url=${ENCODED_SUB}&name=GoNet" >/dev/null 2>&1 || true
+  echo -e "  ${GREEN}✓${NC} 已唤起 Clash Verge 导入订阅 (GoNet)，请在客户端内开启「系统代理」或「TUN 模式」"
+  sleep 3
 fi
 
 PROXY_PORT_SAVE="${DETECTED_PORT:-7897}"

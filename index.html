@@ -145,6 +145,23 @@ footer .foot-links{display:flex;justify-content:center;gap:20px;margin-bottom:12
 footer .foot-links a{color:var(--muted)}
 footer .foot-links a:hover{color:var(--ink)}
 
+.modal-backdrop{
+  position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;padding:20px;z-index:100;
+}
+.modal-backdrop.open{display:flex}
+.modal{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  max-width:520px;width:100%;padding:28px;box-shadow:0 24px 60px rgba(0,0,0,.22);
+}
+.modal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.modal-head h3{font-size:20px;font-weight:700}
+.close-btn{border:none;background:#eef1f6;color:var(--ink);width:32px;height:32px;border-radius:8px;font-size:18px;cursor:pointer}
+.form-row{margin-bottom:14px}
+.form-row label{display:block;font-size:13px;font-weight:600;color:var(--muted);margin-bottom:6px}
+.form-row select{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);font-size:14px;background:#fff;color:var(--ink)}
+.summary-box{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:14px;font-size:13.5px;white-space:pre-line;margin:14px 0}
+.modal-actions{display:flex;gap:10px;flex-wrap:wrap}
+
 @media(max-width:720px){
   .hero{padding:48px 0 36px}
   .links{display:none}
@@ -170,7 +187,7 @@ footer .foot-links a:hover{color:var(--ink)}
       <a href="#clients">国内镜像下载</a>
       <a href="#nodes">在线节点</a>
     </nav>
-    <a class="btn btn-primary" style="padding:8px 18px;font-size:14px" href="#plans">预约开通（不开通不收费）</a>
+    <button type="button" class="btn btn-primary" style="padding:8px 18px;font-size:14px" onclick="openBookingModal('全栈 AI 工作站全包 (¥199)')">预约开通（不开通不收费）</button>
   </div>
 </header>
 
@@ -252,7 +269,7 @@ footer .foot-links a:hover{color:var(--ink)}
             <li>可选叠加 Codex / Claude / Google 会员代充</li>
           </ul>
         </div>
-        <a class="btn btn-secondary" href="https://go.1001058.xyz:8443" target="_blank" rel="noopener">前往控制台 / 预约开通</a>
+        <button type="button" class="btn btn-secondary" onclick="openBookingModal('单工具极速开通包 (¥99)')">预约开通（不开通不收费）</button>
       </div>
 
       <div class="plan-card highlight">
@@ -269,7 +286,7 @@ footer .foot-links a:hover{color:var(--ink)}
             <li>7 天内环境异常免费远程重调护航</li>
           </ul>
         </div>
-        <a class="btn btn-primary" href="https://go.1001058.xyz:8443" target="_blank" rel="noopener">立即预约全栈交付</a>
+        <button type="button" class="btn btn-primary" onclick="openBookingModal('全栈 AI 工作站全包 (¥199)')">立即预约全栈交付</button>
       </div>
 
       <div class="plan-card">
@@ -506,6 +523,23 @@ footer .foot-links a:hover{color:var(--ink)}
       </div>
     </div>
   </section>
+  <section id="terms">
+    <div class="sec-head">
+      <h2>服务说明与风险提示</h2>
+      <p>透明约定交付边界，保障双方权益</p>
+    </div>
+
+    <div class="faq-grid">
+      <div class="faq-item">
+        <h3>结算与退款约定</h3>
+        <p>¥99 / ¥199 端到端交付服务严格执行「调通跑通后再付款」；先配网并用免费额度实测通过再结算，未跑通不收费。纯专线月付/季付/年付属于虚拟带宽资源，开通使用后不支持无理由退款。</p>
+      </div>
+      <div class="faq-item">
+        <h3>代充与平台政策提示</h3>
+        <p>7.0 汇率代充仅限打包客户专享，直充至客户本人邮箱账号。OpenAI、Anthropic 与 Google 的订阅政策、地区风控及账号安全规则由各官方平台决定，建议正常个人使用、避免高频共享；代充仅保障当次官方扣款成功到账。</p>
+      </div>
+    </div>
+  </section>
 </main>
 
 <footer>
@@ -515,9 +549,83 @@ footer .foot-links a:hover{color:var(--ink)}
     <a href="#topup">三平台代充</a>
     <a href="#clients">国内镜像下载</a>
     <a href="#nodes">在线节点</a>
+    <a href="#terms">服务说明</a>
   </div>
   <p>© 2026 GoNet · gonet.1001058.xyz</p>
 </footer>
+
+<div class="modal-backdrop" id="booking-modal" role="dialog" aria-modal="true" aria-labelledby="booking-title">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="booking-title">预约端到端装机 / 代充服务</h3>
+      <button type="button" class="close-btn" onclick="closeBookingModal()" aria-label="关闭">×</button>
+    </div>
+    <div class="form-row">
+      <label for="bk-plan">选择服务方案</label>
+      <select id="bk-plan" onchange="updateBookingSummary()">
+        <option value="全栈 AI 工作站全包 (¥199)">全栈 AI 工作站全包 · ¥199（首月打包，调通后付）</option>
+        <option value="单工具极速开通包 (¥99)">单工具极速开通包 · ¥99（首月打包，调通后付）</option>
+        <option value="仅先注册领取 24h 体验节点">仅先注册领取免费体验节点（自行测试）</option>
+      </select>
+    </div>
+    <div class="form-row">
+      <label for="bk-os">工作站操作系统</label>
+      <select id="bk-os" onchange="updateBookingSummary()">
+        <option value="macOS (Apple Silicon / Intel)">macOS (Apple Silicon / Intel)</option>
+        <option value="Windows 10 / 11 (x64)">Windows 10 / 11 (x64)</option>
+      </select>
+    </div>
+    <div class="form-row">
+      <label for="bk-topup">免费体验后拟代充平台（按 7.0 汇率）</label>
+      <select id="bk-topup" onchange="updateBookingSummary()">
+        <option value="先用免费额度体验，暂不代充">先用免费额度体验，暂不代充</option>
+        <option value="OpenAI ChatGPT Plus ($20 = ¥140)">OpenAI ChatGPT Plus ($20 = ¥140)</option>
+        <option value="Claude Pro ($20 = ¥140)">Claude Pro ($20 = ¥140)</option>
+        <option value="多平台 / Pro & Max 高阶档位">多平台 / Pro & Max 高阶档位</option>
+      </select>
+    </div>
+    <div class="summary-box" id="bk-summary"></div>
+    <p style="font-size:13px;color:var(--muted);margin-bottom:14px;">
+      请先点击下方按钮注册账号领取体验订阅，或复制上方预约单发送给对接技术微信（可在此补充微信号/二维码）。
+    </p>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-primary" id="copy-bk-btn" onclick="copyBookingSummary()">复制预约单</button>
+      <a class="btn btn-secondary" href="https://go.1001058.xyz:8443" target="_blank" rel="noopener">前往控制台注册体验</a>
+    </div>
+  </div>
+</div>
+
+<script>
+  function updateBookingSummary() {
+    const plan = document.getElementById('bk-plan').value;
+    const os = document.getElementById('bk-os').value;
+    const topup = document.getElementById('bk-topup').value;
+    document.getElementById('bk-summary').textContent =
+      `【GoNet 装机与体验预约单】\n方案：${plan}\n系统：${os}\n代充意向：${topup}\n说明：先配网并用免费额度跑通，确认后再结算。`;
+  }
+  function openBookingModal(planName) {
+    const sel = document.getElementById('bk-plan');
+    for (let i = 0; i < sel.options.length; i++) {
+      if (sel.options[i].value === planName) { sel.selectedIndex = i; break; }
+    }
+    updateBookingSummary();
+    document.getElementById('booking-modal').classList.add('open');
+  }
+  function closeBookingModal() {
+    document.getElementById('booking-modal').classList.remove('open');
+  }
+  function copyBookingSummary() {
+    const txt = document.getElementById('bk-summary').textContent;
+    const btn = document.getElementById('copy-bk-btn');
+    navigator.clipboard.writeText(txt).then(() => {
+      btn.textContent = '已复制预约单';
+      setTimeout(() => { btn.textContent = '复制预约单'; }, 1800);
+    });
+  }
+  document.getElementById('booking-modal').addEventListener('click', (e) => {
+    if (e.target.id === 'booking-modal') closeBookingModal();
+  });
+</script>
 
 </body>
 </html>

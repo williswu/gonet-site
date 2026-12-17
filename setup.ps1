@@ -1,4 +1,5 @@
-﻿$ProgressPreference = 'SilentlyContinue'
+﻿param([string]$SubUrl = "")
+$ProgressPreference = 'SilentlyContinue'
 # GoNet · Windows AI 工作站一键初始化与连通自检
 $ErrorActionPreference = "Continue"
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
@@ -123,6 +124,21 @@ if ($detectedProxy) {
     $env:HTTPS_PROXY = $detectedProxy
 } else {
     Write-Host "  ! 暂未检测到运行中的本地代理端口（如已开启 TUN 模式可忽略）" -ForegroundColor Yellow
+}
+
+# Auto-import GoNet subscription URL into Clash Verge if provided
+if (-not $SubUrl -and -not $detectedProxy) {
+    try {
+        if ([Environment]::UserInteractive -and -not [Console]::IsInputRedirected) {
+            $SubUrl = Read-Host "  如有 GoNet 订阅链接可粘贴在此一键导入（直接回车跳过）"
+        }
+    } catch {}
+}
+if (-not [string]::IsNullOrWhiteSpace($SubUrl)) {
+    $encodedSub = [System.Uri]::EscapeDataString($SubUrl.Trim())
+    Start-Process "clash://install-config?url=$encodedSub&name=GoNet" -ErrorAction SilentlyContinue
+    Write-Host "  ✓ 已唤起 Clash Verge 导入订阅 (GoNet)，请在客户端内开启「系统代理」或「TUN 模式」" -ForegroundColor Green
+    Start-Sleep -Seconds 3
 }
 
 # 4. Select & Install AI Clients (Codex / Claude / Antigravity)
