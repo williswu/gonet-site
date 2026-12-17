@@ -569,6 +569,7 @@ footer .foot-links a:hover{color:var(--ink)}
     <a href="#contact">扫码联系</a>
   </div>
   <p>© 2026 GoNet · gonet.1001058.xyz</p>
+  <p style="margin-top:6px;">主页累计访问：<strong id="stat-visits" style="color:var(--ink);">333</strong> 次 · 客户端与脚本下载：<strong id="stat-downloads" style="color:var(--ink);">0</strong> 次</p>
 </footer>
 
 <div class="modal-backdrop" id="booking-modal" role="dialog" aria-modal="true" aria-labelledby="booking-title">
@@ -646,6 +647,14 @@ footer .foot-links a:hover{color:var(--ink)}
   document.getElementById('booking-modal').addEventListener('click', (e) => {
     if (e.target.id === 'booking-modal') closeBookingModal();
   });
+  fetch('https://go.1001058.xyz:8443/dl/stats.json')
+    .then(r => r.ok ? r.json() : null)
+    .then(d => {
+      if (!d) return;
+      if (typeof d.visits === 'number') document.getElementById('stat-visits').textContent = d.visits.toLocaleString('zh-CN');
+      if (typeof d.downloads === 'number') document.getElementById('stat-downloads').textContent = d.downloads.toLocaleString('zh-CN');
+    })
+    .catch(() => {});
 </script>
 
 </body>
