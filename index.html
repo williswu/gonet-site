@@ -540,6 +540,22 @@ footer .foot-links a:hover{color:var(--ink)}
       </div>
     </div>
   </section>
+  <section id="contact">
+    <div class="guarantee-box">
+      <div style="flex:1;min-width:240px;">
+        <strong style="font-size:18px;margin-bottom:6px;">扫码添加技术助手微信 · 预约装机与代充</strong>
+        <span>先加微信发你的系统型号与需求，全程协助配网、装好 Codex / Claude / AGY 并用免费额度实测跑通；满意后再结算，不开通不收费。</span>
+        <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-primary" onclick="openBookingModal('全栈 AI 工作站全包 (¥199)')">填写预约单</button>
+          <a class="btn btn-secondary" href="https://go.1001058.xyz:8443" target="_blank" rel="noopener">登录控制台自助体验</a>
+        </div>
+      </div>
+      <div style="text-align:center;">
+        <img src="assets/wechat-qr.png" alt="GoNet 技术助手微信二维码" style="width:140px;height:auto;border-radius:14px;border:1px solid var(--line);display:block;">
+        <span style="display:block;font-size:12px;color:var(--muted);margin-top:6px;">微信扫一扫添加</span>
+      </div>
+    </div>
+  </section>
 </main>
 
 <footer>
@@ -550,6 +566,7 @@ footer .foot-links a:hover{color:var(--ink)}
     <a href="#clients">国内镜像下载</a>
     <a href="#nodes">在线节点</a>
     <a href="#terms">服务说明</a>
+    <a href="#contact">扫码联系</a>
   </div>
   <p>© 2026 GoNet · gonet.1001058.xyz</p>
 </footer>
@@ -585,9 +602,13 @@ footer .foot-links a:hover{color:var(--ink)}
       </select>
     </div>
     <div class="summary-box" id="bk-summary"></div>
-    <p style="font-size:13px;color:var(--muted);margin-bottom:14px;">
-      请先点击下方按钮注册账号领取体验订阅，或复制上方预约单发送给对接技术微信（可在此补充微信号/二维码）。
-    </p>
+    <div style="display:flex;align-items:center;gap:16px;margin-bottom:16px;padding:12px;background:#fafbfd;border:1px solid var(--line);border-radius:12px;">
+      <img src="assets/wechat-qr.png" alt="微信二维码" style="width:92px;height:auto;border-radius:10px;border:1px solid var(--line);flex-shrink:0;">
+      <div style="font-size:13px;color:var(--muted);">
+        <strong style="color:var(--ink);display:block;margin-bottom:4px;">微信扫码添加技术助手</strong>
+        复制上方预约单发送给微信，或先点右侧按钮注册账号领取 24 小时免费体验节点。
+      </div>
+    </div>
     <div class="modal-actions">
       <button type="button" class="btn btn-primary" id="copy-bk-btn" onclick="copyBookingSummary()">复制预约单</button>
       <a class="btn btn-secondary" href="https://go.1001058.xyz:8443" target="_blank" rel="noopener">前往控制台注册体验</a>
