@@ -176,17 +176,18 @@ else
   echo -e "  ${GREEN}✓${NC} ~/.zshrc 已包含 GoNet 代理快捷命令"
 fi
 
-# 4. Select & Install AI Clients (Codex / Claude / Antigravity)
+# 4. Select & Install AI Clients (Desktop Apps by default: ChatGPT, Claude, Antigravity)
 echo ""
-echo -e "${BLUE}[4/5] 选择并安装 AI 客户端...${NC}"
-echo "  [1] OpenAI Codex CLI"
-echo "  [2] Claude Code CLI"
-echo "  [3] Google Antigravity (AGY) 桌面端"
+echo -e "${BLUE}[4/5] 选择并安装 AI 客户端（直接回车默认安装全部桌面端）...${NC}"
+echo "  [1] ChatGPT 桌面端 (OpenAI / Codex)"
+echo "  [2] Claude 桌面端 (Anthropic)"
+echo "  [3] Antigravity (AGY) 桌面端 (Google)"
+echo "  [4] 开发者命令行 CLI (Codex CLI + Claude Code CLI)"
 echo "  [0] 暂不安装，直接进行连通性检测"
 
 CLIENT_CHOICE=""
 if [[ -r /dev/tty ]]; then
-  read -r -p "  请输入编号（可多选如 1 2 3，直接回车默认全部安装）: " CLIENT_CHOICE </dev/tty || true
+  read -r -p "  请输入编号（可多选如 1 2 3 4，直接回车默认 1 2 3 桌面端）: " CLIENT_CHOICE </dev/tty || true
 fi
 if [[ -z "${CLIENT_CHOICE// /}" ]]; then
   CLIENT_CHOICE="1 2 3"
@@ -212,13 +213,69 @@ install_cli() {
   fi
 }
 
+install_dmg_app() {
+  local app_name="$1"
+  local dmg_url="$2"
+  local tmp_dmg="$3"
+  local mnt_dir="$4"
+  rm -f "$tmp_dmg"
+  if curl -fL --max-time 240 "$dmg_url" -o "$tmp_dmg"; then
+    mkdir -p "$mnt_dir"
+    if hdiutil attach "$tmp_dmg" -mountpoint "$mnt_dir" -nobrowse -quiet; then
+      if [[ -d "$mnt_dir/${app_name}" ]]; then
+        rm -rf "/Applications/${app_name}"
+        cp -R "$mnt_dir/${app_name}" "/Applications/"
+        xattr -dr com.apple.quarantine "/Applications/${app_name}" >/dev/null 2>&1 || true
+        echo -e "  ${GREEN}✓${NC} ${app_name} 已安装到 /Applications/"
+      else
+        echo -e "  ${YELLOW}! 未在镜像内找到 ${app_name}，可手动打开: $tmp_dmg${NC}"
+      fi
+      hdiutil detach "$mnt_dir" -quiet >/dev/null 2>&1 || true
+    else
+      echo -e "  ${YELLOW}! 挂载 ${app_name} 安装包失败，可手动打开: $tmp_dmg${NC}"
+    fi
+    rm -rf "$mnt_dir" "$tmp_dmg" >/dev/null 2>&1 || true
+    return 0
+  fi
+  rm -f "$tmp_dmg"
+  return 1
+}
+
+install_chatgpt_desktop() {
+  if [[ -d "/Applications/ChatGPT.app" ]]; then
+    echo -e "  ${GREEN}✓${NC} ChatGPT.app 桌面端已安装"
+    return
+  fi
+  echo "  正在下载 ChatGPT 桌面端..."
+  if ! install_dmg_app "ChatGPT.app" "https://persistent.oaistatic.com/sidekick/public/ChatGPT_Desktop_public_latest.dmg" "/tmp/ChatGPT-GoNet.dmg" "/tmp/chatgpt-mnt"; then
+    echo -e "  ${YELLOW}! ChatGPT 桌面端下载失败（需代理已连通），可访问: https://chatgpt.com/download${NC}"
+  fi
+}
+
+install_claude_desktop() {
+  if [[ -d "/Applications/Claude.app" ]]; then
+    echo -e "  ${GREEN}✓${NC} Claude.app 桌面端已安装"
+    return
+  fi
+  if command -v brew >/dev/null 2>&1; then
+    echo "  正在通过 Homebrew 安装 Claude 桌面端..."
+    if brew install --cask claude >/dev/null 2>&1 && [[ -d "/Applications/Claude.app" ]]; then
+      echo -e "  ${GREEN}✓${NC} Claude.app 已安装到 /Applications/"
+      return
+    fi
+  fi
+  echo -e "  ${YELLOW}! Claude 桌面端受官网人机验证保护，正在为你打开官方下载页...${NC}"
+  open "https://claude.ai/download" >/dev/null 2>&1 || true
+  echo "    官网下载地址: https://claude.ai/download"
+}
+
 install_agy() {
   if [[ -d "/Applications/Antigravity.app" ]] || command -v agy >/dev/null 2>&1; then
     echo -e "  ${GREEN}✓${NC} Antigravity (AGY) 已安装"
     return
   fi
   echo "  正在检查 Antigravity (AGY) 下载通道..."
-  local dl_page agy_url tmp_agy mnt_agy
+  local dl_page agy_url
   dl_page="$(curl -fsSL --max-time 8 "https://antigravity.google/download" 2>/dev/null || true)"
   if [[ "$ARCH_NAME" == "arm64" ]]; then
     agy_url="$(echo "$dl_page" | grep -Eo 'https://storage\.googleapis\.com/[^"'\'' ]+darwin-arm/Antigravity\.dmg' | head -n 1 || true)"
@@ -236,32 +293,19 @@ install_agy() {
   fi
 
   echo "  正在下载 Antigravity (AGY) 桌面端..."
-  tmp_agy="/tmp/Antigravity-GoNet.dmg"
-  mnt_agy="/tmp/agy-mnt"
-  rm -f "$tmp_agy"
-  if curl -fL --progress-bar --max-time 240 "$agy_url" -o "$tmp_agy"; then
-    mkdir -p "$mnt_agy"
-    if hdiutil attach "$tmp_agy" -mountpoint "$mnt_agy" -nobrowse -quiet; then
-      if [[ -d "$mnt_agy/Antigravity.app" ]]; then
-        rm -rf "/Applications/Antigravity.app"
-        cp -R "$mnt_agy/Antigravity.app" "/Applications/"
-        xattr -dr com.apple.quarantine "/Applications/Antigravity.app" >/dev/null 2>&1 || true
-        echo -e "  ${GREEN}✓${NC} Antigravity.app 已安装到 /Applications/"
-      fi
-      hdiutil detach "$mnt_agy" -quiet >/dev/null 2>&1 || true
-    else
-      echo -e "  ${YELLOW}! 挂载 Antigravity 安装包失败，可手动打开: $tmp_agy${NC}"
-    fi
-    rm -rf "$mnt_agy" "$tmp_agy" >/dev/null 2>&1 || true
-  else
+  if ! install_dmg_app "Antigravity.app" "$agy_url" "/tmp/Antigravity-GoNet.dmg" "/tmp/agy-mnt"; then
     echo -e "  ${YELLOW}! Antigravity 下载超时，请确认代理稳定后访问: https://antigravity.google/download${NC}"
   fi
 }
 
 if [[ "$CLIENT_CHOICE" != "0" ]]; then
-  [[ "$CLIENT_CHOICE" == *1* ]] && install_cli "@openai/codex" "codex" "OpenAI Codex CLI"
-  [[ "$CLIENT_CHOICE" == *2* ]] && install_cli "@anthropic-ai/claude-code" "claude" "Claude Code CLI"
+  [[ "$CLIENT_CHOICE" == *1* ]] && install_chatgpt_desktop
+  [[ "$CLIENT_CHOICE" == *2* ]] && install_claude_desktop
   [[ "$CLIENT_CHOICE" == *3* ]] && install_agy
+  if [[ "$CLIENT_CHOICE" == *4* ]]; then
+    install_cli "@openai/codex" "codex" "OpenAI Codex CLI"
+    install_cli "@anthropic-ai/claude-code" "claude" "Claude Code CLI"
+  fi
 fi
 
 # 5. Connectivity test

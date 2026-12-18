@@ -147,18 +147,19 @@ if (-not [string]::IsNullOrWhiteSpace($SubUrl)) {
     Start-Sleep -Seconds 3
 }
 
-# 4. Select & Install AI Clients (Codex / Claude / Antigravity)
+# 4. Select & Install AI Clients (Desktop Apps by default: ChatGPT, Claude, Antigravity)
 Write-Host ""
-Write-Host "[4/5] 选择并安装 AI 客户端..." -ForegroundColor Blue
-Write-Host "  [1] OpenAI Codex CLI"
-Write-Host "  [2] Claude Code CLI"
-Write-Host "  [3] Google Antigravity (AGY) 桌面端"
+Write-Host "[4/5] 选择并安装 AI 客户端（直接回车默认安装全部桌面端）..." -ForegroundColor Blue
+Write-Host "  [1] ChatGPT 桌面端 (OpenAI / Codex)"
+Write-Host "  [2] Claude 桌面端 (Anthropic)"
+Write-Host "  [3] Antigravity (AGY) 桌面端 (Google)"
+Write-Host "  [4] 开发者命令行 CLI (Codex CLI + Claude Code CLI)"
 Write-Host "  [0] 暂不安装，直接进行连通性检测"
 
 $clientChoice = ""
 try {
     if ([Environment]::UserInteractive -and -not [Console]::IsInputRedirected) {
-        $clientChoice = Read-Host "  请输入编号（可多选如 1 2 3，直接回车默认全部安装）"
+        $clientChoice = Read-Host "  请输入编号（可多选如 1 2 3 4，直接回车默认 1 2 3 桌面端）"
     }
 } catch {}
 if ([string]::IsNullOrWhiteSpace($clientChoice)) {
@@ -192,6 +193,41 @@ function Install-AiCli {
     }
 }
 
+function Install-ChatGPTDesktop {
+    $winget = Get-Command winget -ErrorAction SilentlyContinue
+    if ($winget) {
+        Write-Host "  正在通过 winget 安装 ChatGPT 桌面端..."
+        & winget install --id OpenAI.ChatGPT-Desktop --accept-package-agreements --accept-source-agreements --silent 2>$null | Out-Null
+        if ($LASTEXITCODE -eq 0) {
+            Write-Host "  ✓ ChatGPT 桌面端安装成功" -ForegroundColor Green
+            return
+        }
+    }
+    Write-Host "  ! 正在为你打开 ChatGPT 官方桌面端下载页..." -ForegroundColor Yellow
+    Start-Process "https://chatgpt.com/download" -ErrorAction SilentlyContinue
+    Write-Host "    官网下载地址: https://chatgpt.com/download"
+}
+
+function Install-ClaudeDesktop {
+    $claudeExe = "$env:LOCALAPPDATA\AnthropicClaude\claude.exe"
+    if (Test-Path $claudeExe) {
+        Write-Host "  ✓ Claude 桌面端已安装 ($claudeExe)" -ForegroundColor Green
+        return
+    }
+    $winget = Get-Command winget -ErrorAction SilentlyContinue
+    if ($winget) {
+        Write-Host "  正在通过 winget 安装 Claude 桌面端..."
+        & winget install --id Anthropic.Claude --accept-package-agreements --accept-source-agreements --silent 2>$null | Out-Null
+        if ($LASTEXITCODE -eq 0 -or (Test-Path $claudeExe)) {
+            Write-Host "  ✓ Claude 桌面端安装成功" -ForegroundColor Green
+            return
+        }
+    }
+    Write-Host "  ! 正在为你打开 Claude 官方桌面端下载页..." -ForegroundColor Yellow
+    Start-Process "https://claude.ai/download" -ErrorAction SilentlyContinue
+    Write-Host "    官网下载地址: https://claude.ai/download"
+}
+
 function Install-Antigravity {
     $agyPaths = @(
         "$env:LOCALAPPDATA\Programs\Antigravity\Antigravity.exe",
@@ -223,7 +259,7 @@ function Install-Antigravity {
 
     $tmpAgy = "$env:TEMP\Antigravity-GoNet-$PID.exe"
     Write-Host "  正在下载 Antigravity (AGY) 桌面端..."
-    & curl.exe -fL --progress-bar --max-time 240 $agyUrl -o $tmpAgy
+    & curl.exe -fL --max-time 240 $agyUrl -o $tmpAgy
     if ($LASTEXITCODE -eq 0 -and (Test-Path $tmpAgy)) {
         Write-Host "  正在启动 Antigravity 安装程序..."
         Start-Process -FilePath $tmpAgy -ArgumentList "/SILENT" -Wait -ErrorAction SilentlyContinue
@@ -239,9 +275,13 @@ function Install-Antigravity {
 }
 
 if ($clientChoice -ne "0") {
-    if ($clientChoice -match "1") { Install-AiCli -Pkg "@openai/codex" -Bin "codex" -Label "OpenAI Codex CLI" }
-    if ($clientChoice -match "2") { Install-AiCli -Pkg "@anthropic-ai/claude-code" -Bin "claude" -Label "Claude Code CLI" }
+    if ($clientChoice -match "1") { Install-ChatGPTDesktop }
+    if ($clientChoice -match "2") { Install-ClaudeDesktop }
     if ($clientChoice -match "3") { Install-Antigravity }
+    if ($clientChoice -match "4") {
+        Install-AiCli -Pkg "@openai/codex" -Bin "codex" -Label "OpenAI Codex CLI"
+        Install-AiCli -Pkg "@anthropic-ai/claude-code" -Bin "claude" -Label "Claude Code CLI"
+    }
 }
 
 # 5. Connectivity check
