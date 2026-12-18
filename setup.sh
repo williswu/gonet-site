@@ -101,11 +101,17 @@ else
   rm -f "$TMP_DMG"
   DL_OK=0
   for DMG_URL in \
-    "https://go.1001058.xyz:8443/dl/${DMG_NAME}" \
+    "https://gh-proxy.com/https://github.com/clash-verge-rev/clash-verge-rev/releases/download/v2.6.0/${GH_DMG}" \
     "https://v6.gh-proxy.com/https://github.com/clash-verge-rev/clash-verge-rev/releases/download/v2.6.0/${GH_DMG}" \
+    "https://go.1001058.xyz:8443/dl/${DMG_NAME}" \
     "https://gonet.1001058.xyz/downloads/${DMG_NAME}"; do
     echo "  尝试下载源: $DMG_URL"
-    if curl -fL --max-time 300 "$DMG_URL" -o "$TMP_DMG" && [[ $(wc -c < "$TMP_DMG" 2>/dev/null || echo 0) -gt 20000000 ]]; then
+    if [[ "$DMG_URL" == *"go.1001058.xyz"* ]]; then
+      CURL_OPTS=(--max-time 360)
+    else
+      CURL_OPTS=(--speed-limit 200000 --speed-time 10 --max-time 60)
+    fi
+    if curl -fL "${CURL_OPTS[@]}" "$DMG_URL" -o "$TMP_DMG" && [[ $(wc -c < "$TMP_DMG" 2>/dev/null || echo 0) -gt 20000000 ]]; then
       DL_OK=1
       break
     fi
