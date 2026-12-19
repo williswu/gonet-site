@@ -84,7 +84,8 @@ if [[ -n "$DETECTED_PORT" ]]; then
   echo -e "  ${GREEN}✓${NC} 检测到本地代理端口: 127.0.0.1:${DETECTED_PORT}"
   export HTTP_PROXY="http://127.0.0.1:${DETECTED_PORT}"
   export HTTPS_PROXY="http://127.0.0.1:${DETECTED_PORT}"
-  export ALL_PROXY="socks5://127.0.0.1:${DETECTED_PORT}"
+  export http_proxy="http://127.0.0.1:${DETECTED_PORT}"
+  export https_proxy="http://127.0.0.1:${DETECTED_PORT}"
 elif [[ -n "$INSTALLED_APP" ]]; then
   echo -e "  ${YELLOW}! 已安装代理客户端 ($INSTALLED_APP)，但尚未开启代理端口（如已开启 TUN 模式可忽略）${NC}"
 else
@@ -162,7 +163,8 @@ proxy_on() {
   local port="\${1:-${PROXY_PORT_SAVE}}"
   export HTTP_PROXY="http://127.0.0.1:\$port"
   export HTTPS_PROXY="http://127.0.0.1:\$port"
-  export ALL_PROXY="socks5://127.0.0.1:\$port"
+  export http_proxy="http://127.0.0.1:\$port"
+  export https_proxy="http://127.0.0.1:\$port"
   echo "终端代理已开启 (127.0.0.1:\$port)"
 }
 proxy_off() {
@@ -337,6 +339,10 @@ if [[ "$FAIL_COUNT" -eq 0 ]]; then
   echo -e "  ${GREEN}✓ 全部 3 项连通性测试通过！${NC}可直接运行:"
   echo "    source ~/.zshrc && proxy_on"
   echo "    codex   或   claude"
+elif [[ -n "$DETECTED_PORT" ]]; then
+  echo -e "  ${YELLOW}! 已检测到本地代理端口 127.0.0.1:${DETECTED_PORT}，但仍有 ${FAIL_COUNT} 项未连通。${NC}"
+  echo "    常见原因：Clash Verge 尚未导入 GoNet 订阅、未开启「系统代理/TUN 模式」，"
+  echo "    或当前节点未切换为可用线路。请在客户端检查后重新运行本脚本复测。"
 else
   echo -e "  ${YELLOW}! 有 ${FAIL_COUNT} 项未连通。${NC}请先启动代理客户端并导入 GoNet 订阅"
   echo "  （或开启 TUN 增强模式）后，重新运行本脚本复测。"
